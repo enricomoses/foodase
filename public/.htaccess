@@ -1,6 +1,20 @@
-Options -Indexes
+Options -Indexes -MultiViews
 DirectoryIndex index.php
 
 <FilesMatch "\.(sql|log|md|env|ini)$">
   Require all denied
 </FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # /menu atau /menu/ -> menu.php
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^menu/?$ menu.php [L,QSA]
+
+  # /menu/[slug-menu] -> menu-detail.php?slug=$1
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^menu/([a-z0-9]+(?:-[a-z0-9]+)*)/?$ menu-detail.php?slug=$1 [L,QSA]
+</IfModule>

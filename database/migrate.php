@@ -367,7 +367,7 @@ function splitSqlStatements(string $sql): array
 function printHelp(): void
 {
     echo <<<TEXT
-FoodEase Database Runner (Native PHP)
+FooDase Database Runner (Native PHP)
 
 Penggunaan:
   php database/migrate.php                 Pasang skema bila belum terpasang

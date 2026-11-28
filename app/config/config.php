@@ -6,7 +6,7 @@ $local = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.loc
 
 return array_replace_recursive([
     'app' => [
-        'name'     => (string) env('APP_NAME', 'FoodEase'),
+        'name'     => (string) env('APP_NAME', 'FooDase'),
         'env'      => (string) env('APP_ENV', 'development'),      // development | production
         'debug'    => (bool) env('APP_DEBUG', true),               // false saat demo/produksi
         'base_url' => (string) env('APP_BASE_URL', '/foodase'),    // URL folder project di htdocs (tanpa slash akhir)
