@@ -1,15 +1,15 @@
 /**
- * Script Halaman Checkout Pelanggan.
+ * Script Halaman Checkout Pelanggan — FooDase.
  * FR-CHK-01..04, prd.md §6.7, BR-01..05.
  *
  * Alur:
  * 1. Baca CartStore — jika kosong redirect ke cart.php.
  * 2. Sinkronkan harga & ketersediaan dengan server (api/menus/list.php?ids[]=...).
- * 3. Render ringkasan pesanan di kartu "Pesanan Anda".
- * 4. Toggle tipe pesanan (dine_in/takeaway) menampilkan/menyembunyikan field meja.
- * 5. Validasi client sebelum submit.
+ * 3. Render ringkasan pesanan di panel kanan sticky.
+ * 4. Toggle tipe pesanan (dine_in/takeaway) menampilkan/menyembunyikan field meja & memperbarui ringkasan.
+ * 5. Validasi client sebelum submit + clear error otomatis saat input diubah.
  * 6. Kirim JSON ke api/orders/create.php (CSRF di header).
- * 7. Sukses → tampilkan layar sukses, kosongkan CartStore, perbarui URL.
+ * 7. Sukses → tampilkan layar sukses, kosongkan CartStore, aktifkan salin kode.
  * 8. Gagal → tampilkan error per-field dari server.
  */
 $(function () {
@@ -18,14 +18,16 @@ $(function () {
   /* ============================================================
      HELPERS
      ============================================================ */
+  function t(key, fallback) {
+    return (window.I18n && typeof window.I18n.t === 'function')
+      ? window.I18n.t(key, fallback)
+      : (fallback !== undefined ? fallback : key);
+  }
+
   function formatRupiah(amount) {
     return (window.Fmt && typeof window.Fmt.rupiah === 'function')
       ? window.Fmt.rupiah(amount)
       : 'Rp ' + (parseInt(amount, 10) || 0).toLocaleString('id-ID');
-  }
-
-  function getCsrfToken() {
-    return $('meta[name="csrf-token"]').attr('content') || '';
   }
 
   const PLACEHOLDER = 'assets/img/placeholder-menu.svg';
@@ -34,9 +36,10 @@ $(function () {
   /* ============================================================
      STATE
      ============================================================ */
-  let cartItems       = [];   // Item yang sudah disinkron dengan server
-  let orderType       = 'dine_in';
-  let isSubmitting    = false;
+  let cartItems    = [];   // Item yang sudah disinkron dengan server
+  let orderType    = 'dine_in';
+  let isSubmitting = false;
+  let lastOrderCode = '';
 
   /* ============================================================
      INISIALISASI
@@ -45,12 +48,13 @@ $(function () {
     const stored = CartStore.getItems();
 
     if (!stored || stored.length === 0) {
-      // Keranjang kosong → redirect ke cart.php
       window.location.href = 'cart.php';
       return;
     }
 
     cartItems = stored.map(function (it) { return $.extend({}, it); });
+    updateOrderModePreview();
+    updateNotesCounter();
     syncWithServer();
   }
 
@@ -100,35 +104,46 @@ $(function () {
       $('#checkout-cart-empty').removeClass('hidden');
       $('#checkout-cart-items').addClass('hidden');
       $('#checkout-cart-total').addClass('hidden');
+      $('#checkout-item-count-badge').text('0 ' + t('history_items', 'item'));
       $('#btn-submit-order').prop('disabled', true);
       return;
     }
 
-    const $itemsEl  = $('#checkout-cart-items').empty();
-    let total       = 0;
-    let hasUnavail  = false;
+    const $itemsEl = $('#checkout-cart-items').empty();
+    let total      = 0;
+    let totalQty   = 0;
+    let hasUnavail = false;
 
     cartItems.forEach(function (item) {
-      if (item.unavailable) { hasUnavail = true; return; }
+      if (item.unavailable) {
+        hasUnavail = true;
+        return;
+      }
 
-      const lineTotal = (parseInt(item.price, 10) || 0) * (parseInt(item.qty, 10) || 1);
-      total += lineTotal;
+      const qty       = parseInt(item.qty, 10) || 1;
+      const price     = parseInt(item.price, 10) || 0;
+      const lineTotal = price * qty;
+      total    += lineTotal;
+      totalQty += qty;
 
       const imgSrc = item.image_url || item.image || PLACEHOLDER;
 
       const $row = $(`
-        <div class="flex items-center gap-3 py-2">
-          <img
-            src="${window.UI.escape(imgSrc)}"
-            alt="${window.UI.escape(item.name)}"
-            class="w-10 h-10 rounded-lg object-cover bg-surface border border-line shrink-0"
-            onerror="this.src='${PLACEHOLDER}'"
-          >
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-ink line-clamp-1">${window.UI.escape(item.name)}</p>
-            <p class="text-xs text-subtle tabular-nums">${formatRupiah(item.price)} × ${item.qty}</p>
+        <div class="flex items-center gap-3.5 py-3">
+          <div class="relative shrink-0">
+            <img
+              src="${window.UI.escape(imgSrc)}"
+              alt="${window.UI.escape(item.name)}"
+              class="checkout-item-thumb"
+              onerror="this.src='${PLACEHOLDER}'"
+            >
+            <span class="checkout-item-qty-badge font-mono tabular-nums">${qty}</span>
           </div>
-          <p class="text-sm font-bold text-ink tabular-nums shrink-0">${formatRupiah(lineTotal)}</p>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-ink line-clamp-1">${window.UI.escape(item.name)}</p>
+            <p class="text-xs font-mono text-subtle tabular-nums mt-0.5">${formatRupiah(price)} &times; ${qty}</p>
+          </div>
+          <p class="checkout-item-total text-sm font-mono font-bold tabular-nums shrink-0">${formatRupiah(lineTotal)}</p>
         </div>
       `);
 
@@ -137,7 +152,9 @@ $(function () {
 
     $itemsEl.removeClass('hidden');
     $('#checkout-cart-total').removeClass('hidden');
+    $('#checkout-subtotal-amount').text(formatRupiah(total));
     $('#checkout-total-amount').text(formatRupiah(total));
+    $('#checkout-item-count-badge').text(totalQty + ' ' + t('history_items', 'item'));
 
     if (hasUnavail) {
       $('#checkout-unavailable-banner').removeClass('hidden');
@@ -159,24 +176,74 @@ $(function () {
   }
 
   /* ============================================================
-     TOGGLE TIPE PESANAN
+     RINGKASAN MODE PESANAN (LIVE PREVIEW)
+     ============================================================ */
+  function getOrderModeLabel() {
+    if (orderType === 'takeaway') {
+      return t('takeaway', 'Bawa Pulang');
+    }
+    const tn = $('#input-table-number').val();
+    const base = t('dine_in', 'Makan di Tempat');
+    if (tn) {
+      return base + ' · ' + t('history_table', 'Meja') + ' ' + tn;
+    }
+    return base;
+  }
+
+  function updateOrderModePreview() {
+    $('#checkout-summary-mode').text(getOrderModeLabel());
+  }
+
+  function updateNotesCounter() {
+    const len = ($('#input-notes').val() || '').length;
+    $('#notes-char-count').text(len + ' / 255');
+  }
+
+  /* ============================================================
+     TOGGLE TIPE PESANAN & LIVE INPUT EVENTS
      ============================================================ */
   $('#order-type-toggle').on('click', '.order-type-btn', function (e) {
     e.preventDefault();
     const val = $(this).attr('data-value') || $(this).data('value');
-    orderType  = val;
+    orderType = val;
 
-    // Update kelas aktif secara tegas & langsung
     $('.order-type-btn').removeClass('is-active').attr('aria-checked', 'false');
     $(this).addClass('is-active').attr('aria-checked', 'true');
 
-    // Tampilkan / sembunyikan field nomor meja
     if (val === 'dine_in') {
       $('#table-number-group').removeClass('hidden');
+      $('#customer-name-group').removeClass('sm:col-span-2').addClass('sm:col-span-1');
     } else {
       $('#table-number-group').addClass('hidden');
+      $('#customer-name-group').removeClass('sm:col-span-1').addClass('sm:col-span-2');
       $('#input-table-number').val('');
       clearFieldError('table-number');
+    }
+
+    updateOrderModePreview();
+  });
+
+  $('#input-customer-name').on('input', function () {
+    clearFieldError('customer-name');
+  });
+
+  $('#input-table-number').on('change', function () {
+    clearFieldError('table-number');
+    updateOrderModePreview();
+  });
+
+  $('#input-notes').on('input', function () {
+    clearFieldError('notes');
+    updateNotesCounter();
+  });
+
+  $(document).on('app:lang-changed', function () {
+    updateOrderModePreview();
+    if (cartItems.length) {
+      const totalQty = cartItems.reduce(function (sum, it) {
+        return it.unavailable ? sum : sum + (parseInt(it.qty, 10) || 1);
+      }, 0);
+      $('#checkout-item-count-badge').text(totalQty + ' ' + t('history_items', 'item'));
     }
   });
 
@@ -185,53 +252,59 @@ $(function () {
      ============================================================ */
   function clearFieldError(field) {
     $('#error-' + field).addClass('hidden').text('');
-    $('#input-' + field.replace(/-/g, '-')).removeClass('border-danger focus:border-danger');
+    $('#input-' + field).removeClass('is-invalid');
   }
 
   function showFieldError(field, msg) {
     $('#error-' + field).removeClass('hidden').text(msg);
+    $('#input-' + field).addClass('is-invalid');
   }
 
   function validateForm() {
     let valid = true;
+    let firstInvalidSelector = null;
 
-    // Reset semua error
     ['order-type', 'customer-name', 'table-number', 'notes'].forEach(clearFieldError);
     $('#checkout-server-error').addClass('hidden');
 
-    // Nama
     const name = $('#input-customer-name').val().trim();
     if (name === '') {
       showFieldError('customer-name', 'Nama pelanggan wajib diisi.');
+      firstInvalidSelector = firstInvalidSelector || '#input-customer-name';
       valid = false;
     } else if (name.length < 2) {
       showFieldError('customer-name', 'Nama minimal 2 karakter.');
+      firstInvalidSelector = firstInvalidSelector || '#input-customer-name';
       valid = false;
     } else if (name.length > 50) {
       showFieldError('customer-name', 'Nama maksimal 50 karakter.');
+      firstInvalidSelector = firstInvalidSelector || '#input-customer-name';
       valid = false;
     }
 
-    // Nomor meja (hanya dine_in)
     if (orderType === 'dine_in') {
       const tn = parseInt($('#input-table-number').val(), 10);
       if (!tn || tn < 1 || tn > MAX_TABLE) {
         showFieldError('table-number', 'Pilih nomor meja yang valid.');
+        firstInvalidSelector = firstInvalidSelector || '#input-table-number';
         valid = false;
       }
     }
 
-    // Catatan
     const notes = $('#input-notes').val().trim();
     if (notes.length > 255) {
       showFieldError('notes', 'Catatan maksimal 255 karakter.');
+      firstInvalidSelector = firstInvalidSelector || '#input-notes';
       valid = false;
     }
 
-    // Item harus ada
     const validItems = cartItems.filter(function (it) { return !it.unavailable; });
     if (validItems.length === 0) {
       valid = false;
+    }
+
+    if (!valid && firstInvalidSelector) {
+      $(firstInvalidSelector).trigger('focus');
     }
 
     return valid;
@@ -241,11 +314,14 @@ $(function () {
      SUBMIT PESANAN
      ============================================================ */
   $('#btn-submit-order').on('click', function () {
-    if (isSubmitting) return; // Anti double-submit
+    if (isSubmitting) return;
     if (!validateForm()) return;
 
     isSubmitting = true;
     setSubmitting(true);
+
+    const customerName = $('#input-customer-name').val().trim();
+    const orderModeStr = getOrderModeLabel();
 
     // Bangun payload: hanya menu_id dan qty (tidak ada price/total — BR-01)
     const validItems = cartItems.filter(function (it) { return !it.unavailable; });
@@ -254,7 +330,7 @@ $(function () {
     });
 
     const payload = {
-      customer_name: $('#input-customer-name').val().trim(),
+      customer_name: customerName,
       order_type:    orderType,
       notes:         $('#input-notes').val().trim() || null,
       items:         items
@@ -267,7 +343,7 @@ $(function () {
     window.Api.post('api/orders/create.php', payload)
       .then(function (res) {
         if (res && res.success && res.data) {
-          onOrderSuccess(res.data.order_code, res.data.total);
+          onOrderSuccess(res.data.order_code, res.data.total, customerName, orderModeStr);
         } else {
           showServerError((res && res.message) || 'Terjadi kesalahan. Coba lagi.');
           setSubmitting(false);
@@ -300,7 +376,12 @@ $(function () {
 
   function setSubmitting(state) {
     $('#btn-submit-order').prop('disabled', state);
-    $('#btn-submit-text').text(state ? 'Memproses...' : 'Buat pesanan');
+    $('#btn-submit-text').text(
+      state
+        ? t('checkout_processing', 'Memproses pesanan...')
+        : t('btn_submit_order', 'Buat Pesanan Sekarang')
+    );
+    $('#btn-submit-arrow').toggleClass('hidden', state);
     $('#btn-submit-spinner').toggleClass('hidden', !state);
   }
 
@@ -311,29 +392,54 @@ $(function () {
   }
 
   /* ============================================================
-     LAYAR SUKSES (FR-CHK-04)
+     LAYAR SUKSES (FR-CHK-04) & SALIN KODE
      ============================================================ */
-  function onOrderSuccess(orderCode, total) {
-    // Kosongkan keranjang
+  function onOrderSuccess(orderCode, total, customerName, orderModeStr) {
+    lastOrderCode = orderCode;
+
     CartStore.clear();
     try {
       localStorage.setItem('foodease_last_order', orderCode);
     } catch (e) {}
 
-    // Tampilkan kode pesanan dan total
     $('#success-order-code').text(orderCode);
+    $('#success-customer-name').text(customerName || '—');
+    $('#success-order-mode').text(orderModeStr || '—');
     $('#success-total').text(formatRupiah(total));
 
-    // Tombol lacak pesanan
     $('#btn-track-order').attr('href', window.Api.baseUrl() + 'track.php?code=' + encodeURIComponent(orderCode));
 
-    // Ganti tampilan
     $('#checkout-form-section').addClass('hidden');
     $('#checkout-success-section').removeClass('hidden');
 
-    // Scroll ke atas
     $('html, body').scrollTop(0);
   }
+
+  $('#btn-copy-order-code').on('click', function () {
+    if (!lastOrderCode) return;
+
+    const $label = $('#copy-code-label');
+    const doneCopy = function () {
+      $label.text(t('checkout_code_copied', 'Kode disalin!'));
+      if (window.UI && typeof window.UI.toast === 'function') {
+        window.UI.toast(t('checkout_code_copied', 'Kode disalin!'), 'success');
+      }
+      setTimeout(function () {
+        $label.text(t('checkout_copy_code', 'Salin Kode'));
+      }, 2000);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(lastOrderCode).then(doneCopy).catch(function () {});
+    } else {
+      const $tmp = $('<input>').val(lastOrderCode).appendTo('body').select();
+      try {
+        document.execCommand('copy');
+        doneCopy();
+      } catch (e) {}
+      $tmp.remove();
+    }
+  });
 
   /* ============================================================
      INISIALISASI
