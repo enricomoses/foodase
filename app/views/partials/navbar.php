@@ -2,51 +2,61 @@
 declare(strict_types=1);
 
 use App\Core\Config;
-use App\Core\View;
 
-$appName = (string) Config::get('app.name', 'FoodEase');
-$initial = strtoupper(mb_substr($appName, 0, 1));
+$appName       = (string) Config::get('app.name', 'FooDase');
+$currentScript = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$isHome        = !empty($isHomeNav) || $currentScript === 'index.php';
+$isMenuActive  = in_array($currentScript, ['menu.php', 'menu-detail.php'], true);
+$isTrackActive = in_array($currentScript, ['orders.php', 'track.php'], true);
+$sectionPrefix = $isHome ? '' : url('index.php');
 ?>
-<header class="sticky top-0 z-30 border-b border-line bg-white">
-  <div class="mx-auto flex h-16 w-full items-center justify-between px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 gap-4">
-    <a href="<?= e(url()) ?>" class="flex items-center gap-2.5 hover:opacity-90 transition-opacity shrink-0">
-      <span class="tile-n"><?= e($initial) ?></span>
-      <span class="wordmark text-lg font-ui font-bold tracking-tight text-ink"><?= e($appName) ?></span>
+<nav class="lp-nav<?= $isHome ? '' : ' solid' ?>" id="lp-nav" aria-label="Navigasi utama">
+  <div class="lp-nav-in">
+    <a href="<?= e(url()) ?>" class="lp-logo focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full" aria-label="<?= e($appName) ?>">
+      <span class="lp-logo-text"><?= e($appName) ?></span>
     </a>
 
-    <div class="hidden md:flex flex-1 max-w-md mx-4">
-      <div class="relative w-full">
-        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-subtle pointer-events-none">
-          <?= icon('search', 'h-4 w-4') ?>
-        </span>
-        <input
-          type="search"
-          id="global-search-input"
-          data-i18n-placeholder="nav_search_placeholder"
-          placeholder="<?= e(__('nav_search_placeholder')) ?>"
-          class="h-10 w-full rounded-full bg-surface pl-10 pr-4 text-sm text-ink placeholder-subtle border border-transparent focus:bg-white focus:border-ink focus:outline-none transition-colors"
-        >
-      </div>
+    <!-- Nav Links -->
+    <div class="lp-nav-links">
+      <a href="<?= e(url('menu')) ?>" class="<?= $isMenuActive ? 'on ' : '' ?>focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" <?= $isMenuActive ? 'aria-current="page" ' : '' ?>data-i18n="nav_menu"><?= e(__('nav_menu')) ?></a>
+      <a href="<?= e($sectionPrefix . '#lp-menu') ?>" class="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" data-i18n="lp_nav_featured"><?= e(__('lp_nav_featured')) ?></a>
+      <a href="<?= e($sectionPrefix . '#lp-steps') ?>" class="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" data-i18n="lp_nav_service"><?= e(__('lp_nav_service')) ?></a>
+      <a href="<?= e($sectionPrefix . '#lp-outlets') ?>" class="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" data-i18n="lp_nav_outlet"><?= e(__('lp_nav_outlet')) ?></a>
+      <a href="<?= e(url('orders.php')) ?>" class="<?= $isTrackActive ? 'on ' : '' ?>focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" <?= $isTrackActive ? 'aria-current="page" ' : '' ?>data-i18n="nav_track"><?= e(__('nav_track')) ?></a>
+      <a href="#lp-contact" class="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded" data-i18n="lp_nav_contact"><?= e(__('lp_nav_contact')) ?></a>
     </div>
 
-    <nav class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-      <a href="<?= e(url('orders.php')) ?>" class="text-sm font-medium text-ink hover:text-subtle transition-colors hidden xs:inline-block" data-i18n="nav_orders">
-        <?= e(__('nav_orders')) ?>
-      </a>
-
-      <?= View::partial('lang-switcher', ['variant' => 'light']) ?>
-      <?= View::partial('theme-toggle', ['variant' => 'light']) ?>
+    <!-- Language Pill + Cart + Primary CTA -->
+    <div class="lp-nav-actions">
+      <div class="lang" data-lang-switch aria-label="Bahasa / Language">
+        <button type="button" data-l="id" aria-pressed="<?= current_lang() === 'id' ? 'true' : 'false' ?>">ID</button>
+        <button type="button" data-l="en" aria-pressed="<?= current_lang() === 'en' ? 'true' : 'false' ?>">EN</button>
+      </div>
 
       <a
         href="<?= e(url('cart.php')) ?>"
-        class="h-9 px-3.5 sm:px-4 rounded-lg bg-azure text-white text-xs font-semibold inline-flex items-center gap-2 hover:bg-azure-600 transition-colors shrink-0 shadow-sm"
-        aria-label="Keranjang Belanja"
+        id="navbar-cart-btn"
+        class="lp-nav-cart<?= $currentScript === 'cart.php' ? ' is-active' : '' ?>"
+        title="<?= e(__('nav_cart')) ?>"
+        aria-label="<?= e(__('nav_cart')) ?>"
+        <?= $currentScript === 'cart.php' ? 'aria-current="page"' : '' ?>
       >
-        <?= icon('cart', 'h-4 w-4 shrink-0') ?>
-        <span data-i18n="nav_cart"><?= e(__('nav_cart')) ?></span>
-        <span class="opacity-60">&middot;</span>
-        <span id="cart-count">0</span>
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span id="cart-count" class="cart-badge-count">0</span>
       </a>
-    </nav>
+
+      <a href="<?= e(url('menu')) ?>" class="lp-btn lp-nav-cta">
+        <span data-i18n="lp_tour_cta"><?= e(__('lp_tour_cta')) ?></span>
+        <span class="lp-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M5 12h14"></path>
+            <path d="m13 5 7 7-7 7"></path>
+          </svg>
+        </span>
+      </a>
+    </div>
   </div>
-</header>
+</nav>

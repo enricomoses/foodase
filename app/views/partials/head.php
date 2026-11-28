@@ -4,7 +4,7 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\I18n;
 
-$appName   = (string) Config::get('app.name', 'FoodEase');
+$appName   = (string) Config::get('app.name', 'FooDase');
 $pageTitle = isset($title) && $title !== ''
     ? e($title) . ' — ' . e($appName)
     : e($appName);
@@ -21,6 +21,12 @@ $i18nPayload = json_encode([
 <meta name="app-base-url" content="<?= e(rtrim(url(), '/')) ?>">
 <base href="<?= e(rtrim(url(), '/')) ?>/">
 <title><?= $pageTitle ?></title>
+<?php if (!empty($metaDescription)): ?>
+<meta name="description" content="<?= e((string) $metaDescription) ?>">
+<?php endif; ?>
+<?php if (!empty($canonicalUrl)): ?>
+<link rel="canonical" href="<?= e((string) $canonicalUrl) ?>">
+<?php endif; ?>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

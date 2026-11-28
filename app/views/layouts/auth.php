@@ -4,7 +4,7 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\View;
 
-$appName  = (string) Config::get('app.name', 'FoodEase');
+$appName  = (string) Config::get('app.name', 'FooDase');
 $initial  = strtoupper(mb_substr($appName, 0, 1));
 ?>
 <!DOCTYPE html>

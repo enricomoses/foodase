@@ -6,7 +6,7 @@ use App\Core\Config;
 
 $currentRole = Auth::role();
 $active      = $activeMenu ?? '';
-$appName     = (string) Config::get('app.name', 'FoodEase');
+$appName     = (string) Config::get('app.name', 'FooDase');
 $initial     = strtoupper(mb_substr($appName, 0, 1));
 
 if ($currentRole === 'admin') {

@@ -20,13 +20,42 @@ window.UI = (function ($) {
     }
   });
 
-  // Active toast tracking untuk mencegah penumpukan & mendukung in-place update (FR-TOAST)
-  let activeToast = null;
+  // State internal toast tunggal (mencegah penumpukan & tanpa polling rAF)
+  let toastRemoveTimer = null;
+
+  const TOAST_META = {
+    success: {
+      title: 'Berhasil!',
+      icon: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+    },
+    error: {
+      title: 'Terjadi Kesalahan',
+      icon: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+    },
+    warning: {
+      title: 'Perhatian',
+      icon: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+    },
+    info: {
+      title: 'Informasi',
+      icon: '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+    }
+  };
+
+  function dismissToast($toast) {
+    if (!$toast || !$toast.length || $toast.hasClass('toast-leave')) return;
+    $toast.addClass('toast-leave');
+    if (toastRemoveTimer) clearTimeout(toastRemoveTimer);
+    toastRemoveTimer = setTimeout(function () {
+      $toast.remove();
+      toastRemoveTimer = null;
+    }, 220);
+  }
 
   return {
     /**
-     * Tampilkan notifikasi toast modern sesuai Image 2 (Dark capsule, circular badge, progress bar).
-     * Jika toast sedang aktif, update isi & reset progress bar dari full lagi tanpa menumpuk.
+     * Tampilkan notifikasi toast selaras tema website.
+     * Jika toast sedang aktif, update isi & reset animasi progress bar tanpa menumpuk.
      * @param {'success'|'error'|'info'|'warning'} type
      * @param {string} message Deskripsi pesan
      * @param {string} [title] Judul notifikasi (opsional, default otomatis sesuai type)
@@ -35,202 +64,73 @@ window.UI = (function ($) {
     toast: function (type, message, title, duration) {
       let container = $('#toast-container');
       if (!container.length) {
-        container = $(`
-          <div id="toast-container" class="fixed top-5 right-5 sm:top-6 sm:right-6 z-[9999] flex flex-col gap-3 w-[92vw] sm:w-[400px] max-w-md pointer-events-none" aria-live="polite"></div>
-        `);
+        container = $(
+          '<div id="toast-container" class="fixed top-20 right-4 sm:top-24 sm:right-6 z-[9999] flex flex-col gap-3 w-[calc(100vw-2rem)] sm:w-[380px] max-w-md pointer-events-none" aria-live="polite"></div>'
+        );
         $('body').append(container);
       }
 
-      // Judul default jika tidak disediakan
-      const defaultTitles = {
-        success: 'Berhasil!',
-        error:   'Terjadi Kesalahan',
-        warning: 'Perhatian',
-        info:    'Informasi'
-      };
-
-      const resolvedTitle = title || defaultTitles[type] || 'Notifikasi';
+      const safeType = TOAST_META[type] ? type : 'info';
+      const meta = TOAST_META[safeType];
+      const resolvedTitle = title || meta.title;
       const resolvedDuration = (typeof duration === 'number' && duration > 0) ? duration : 4000;
 
-      // Konfigurasi ikon & warna
-      let badgeBg = 'bg-[#22c55e]'; // Hijau emerald
-      let progressColor = 'bg-[#22c55e]';
-      let iconSvg = `
-        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-      `;
-
-      if (type === 'error') {
-        badgeBg = 'bg-[#ef4444]'; // Merah
-        progressColor = 'bg-[#ef4444]';
-        iconSvg = `
-          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        `;
-      } else if (type === 'warning') {
-        badgeBg = 'bg-[#f59e0b]'; // Kuning amber
-        progressColor = 'bg-[#f59e0b]';
-        iconSvg = `
-          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-            <line x1="12" y1="9" x2="12" y2="13"></line>
-            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-          </svg>
-        `;
-      } else if (type === 'info') {
-        badgeBg = 'bg-[#3b82f6]'; // Biru info
-        progressColor = 'bg-[#3b82f6]';
-        iconSvg = `
-          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-        `;
+      if (toastRemoveTimer) {
+        clearTimeout(toastRemoveTimer);
+        toastRemoveTimer = null;
       }
 
-      // 1. CEK INSTANCE TUNGGAL DI DOM
-      let $existing = $('#toast-single-instance');
-      if ($existing.length) {
-        if (window._toastAnimId) cancelAnimationFrame(window._toastAnimId);
-        if (window._toastTimerId) clearTimeout(window._toastTimerId);
+      let $toast = $('#toast-single-instance');
+      if (!$toast.length) {
+        $toast = $(`
+          <div id="toast-single-instance" class="toast-item flex flex-col p-3.5 sm:p-4 cursor-pointer select-none" role="status" aria-atomic="true">
+            <div class="flex items-center gap-3.5">
+              <div class="toast-badge" aria-hidden="true"></div>
+              <div class="flex-1 min-w-0 pr-1">
+                <h4 class="toast-title text-sm leading-tight truncate"></h4>
+                <p class="toast-msg text-xs sm:text-[13px] mt-0.5 leading-snug line-clamp-2"></p>
+              </div>
+              <button type="button" class="toast-close-btn -mr-1 p-1.5 rounded-lg shrink-0 cursor-pointer" aria-label="Tutup">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+            <div class="toast-progress-track">
+              <div class="toast-progress-fill"></div>
+            </div>
+          </div>
+        `);
 
-        $existing.removeClass('toast-leave').show();
-        $existing.find('.toast-title').text(resolvedTitle);
-        $existing.find('.toast-msg').text(message);
-        $existing.find('.toast-badge').attr('class', `toast-badge w-11 h-11 rounded-full ${badgeBg} flex items-center justify-center shrink-0 shadow-md`).html(iconSvg);
-
-        const $fill = $existing.find('.toast-progress-fill');
-        $fill.attr('class', `toast-progress-fill ${progressColor}`).css('width', '100%');
-
-        let startTime = Date.now();
-        let isPaused = false;
-
-        function refreshProgress() {
-          if (!isPaused) {
-            const elapsed = Date.now() - startTime;
-            const percent = Math.max(0, 100 - (elapsed / resolvedDuration) * 100);
-            $fill.css('width', percent + '%');
-
-            if (percent <= 0) {
-              dismissExisting();
-              return;
-            }
-          }
-          window._toastAnimId = requestAnimationFrame(refreshProgress);
-        }
-
-        function dismissExisting() {
-          if (window._toastAnimId) cancelAnimationFrame(window._toastAnimId);
-          $existing.addClass('toast-leave');
-          setTimeout(() => { $existing.remove(); }, 220);
-        }
-
-        $existing.off('mouseenter mouseleave click');
-        $existing.on('mouseenter', () => { isPaused = true; });
-        $existing.on('mouseleave', () => { isPaused = false; });
-        $existing.on('click', dismissExisting);
-        $existing.find('.toast-close-btn').off('click').on('click', (e) => {
+        $toast.on('click', function () {
+          dismissToast($toast);
+        });
+        $toast.find('.toast-close-btn').on('click', function (e) {
           e.stopPropagation();
-          dismissExisting();
+          dismissToast($toast);
+        });
+        $toast.find('.toast-progress-fill').on('animationend', function () {
+          dismissToast($toast);
         });
 
-        window._toastAnimId = requestAnimationFrame(refreshProgress);
-        return;
+        container.append($toast);
       }
 
-      // 2. JIKA BELUM ADA ATAU SEDANG LEAVE: Bersihkan semua elemen lama di container
-      if (window._toastAnimId) cancelAnimationFrame(window._toastAnimId);
-      container.empty();
+      $toast
+        .removeClass('toast-leave')
+        .attr('data-toast-type', safeType)
+        .attr('role', safeType === 'error' ? 'alert' : 'status');
 
-      // Template notifikasi tunggal persis seperti Image 2
-      const $toast = $(`
-        <div id="toast-single-instance" class="toast-item relative flex flex-col p-4 sm:p-4.5 cursor-pointer select-none">
-          <div class="flex items-start gap-3.5">
-            <!-- Lingkaran besar dengan ikon di kiri -->
-            <div class="toast-badge w-11 h-11 rounded-full ${badgeBg} flex items-center justify-center shrink-0 shadow-md">
-              ${iconSvg}
-            </div>
+      $toast.find('.toast-badge').html(meta.icon);
+      $toast.find('.toast-title').text(resolvedTitle);
+      $toast.find('.toast-msg').text(message || '');
 
-            <!-- Konten Teks di Tengah -->
-            <div class="flex-1 min-w-0 pr-1">
-              <h4 class="toast-title text-white font-bold text-sm sm:text-base leading-tight tracking-tight">
-                ${UI.escape(resolvedTitle)}
-              </h4>
-              <p class="toast-msg text-neutral-300 text-xs sm:text-[13px] mt-1 leading-snug">
-                ${UI.escape(message)}
-              </p>
-            </div>
-
-            <!-- Tombol Tutup (X) di Kanan Atas -->
-            <button type="button" class="toast-close-btn -mr-1 -mt-1 p-1 text-neutral-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors shrink-0 cursor-pointer" aria-label="Tutup">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-
-          <!-- Progress bar horizontal di bagian bawah -->
-          <div class="toast-progress-track">
-            <div class="toast-progress-fill ${progressColor}" style="width: 100%;"></div>
-          </div>
-        </div>
-      `);
-
+      // Restart CSS progress animation (GPU-composited scaleX, pause-on-hover via CSS)
       const $fill = $toast.find('.toast-progress-fill');
-      let startTime = Date.now();
-      let remaining = resolvedDuration;
-      let isPaused = false;
-
-      function updateProgress() {
-        if (!isPaused) {
-          const elapsed = Date.now() - startTime;
-          const percent = Math.max(0, 100 - (elapsed / resolvedDuration) * 100);
-          $fill.css('width', percent + '%');
-
-          if (percent <= 0) {
-            dismissToast();
-            return;
-          }
-        }
-        window._toastAnimId = requestAnimationFrame(updateProgress);
-      }
-
-      function dismissToast() {
-        if (window._toastAnimId) cancelAnimationFrame(window._toastAnimId);
-        $toast.addClass('toast-leave');
-        setTimeout(function () {
-          $toast.remove();
-        }, 220);
-      }
-
-      // Pause saat kursor berada di atas toast
-      $toast.on('mouseenter', function () {
-        isPaused = true;
-        remaining -= Date.now() - startTime;
-      });
-
-      $toast.on('mouseleave', function () {
-        isPaused = false;
-        startTime = Date.now() - (resolvedDuration - remaining);
-      });
-
-      // Klik close atau klik toast untuk langsung menutup
-      $toast.find('.toast-close-btn').on('click', function (e) {
-        e.stopPropagation();
-        dismissToast();
-      });
-
-      $toast.on('click', function () {
-        dismissToast();
-      });
-
-      container.append($toast);
-      window._toastAnimId = requestAnimationFrame(updateProgress);
+      $fill.removeClass('is-running').css('--toast-duration', resolvedDuration + 'ms');
+      if ($fill[0]) void $fill[0].offsetWidth;
+      $fill.addClass('is-running');
     },
 
     /**
