@@ -112,3 +112,35 @@ function translate_category(string $name, ?string $lang = null): string
 {
     return \App\Core\I18n::translateCategory($name, $lang);
 }
+
+/** Ubah string menjadi URL-safe slug (lowercase ASCII, dipisah tanda hubung). */
+function slugify(string $text): string
+{
+    $text = trim($text);
+    if ($text === '') {
+        return 'menu';
+    }
+
+    if (function_exists('iconv')) {
+        $trans = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text);
+        if ($trans !== false && $trans !== '') {
+            $text = $trans;
+        }
+    }
+
+    $text = strtolower($text);
+    $text = (string) preg_replace('/[^a-z0-9]+/', '-', $text);
+    $text = trim($text, '-');
+
+    if ($text === '') {
+        return 'menu';
+    }
+
+    return substr($text, 0, 120);
+}
+
+/** Buat URL kanonis halaman detail menu: /menu/[slug]. */
+function menu_url(string $slug): string
+{
+    return url('menu/' . rawurlencode(trim($slug, '/')));
+}

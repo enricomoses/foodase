@@ -147,7 +147,7 @@ final class I18n
     {
         $lang = $lang ?? self::getLang();
         $dict = self::loadLang($lang);
-        $dict['app_name'] = (string) Config::get('app.name', 'FoodEase');
+        $dict['app_name'] = (string) Config::get('app.name', 'FooDase');
         return $dict;
     }
 
