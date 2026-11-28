@@ -42,9 +42,15 @@ final class MenuController extends BaseController
     public function show(): void
     {
         $this->handleApi(function (): void {
+            $slug = trim((string) Request::get('slug', ''));
+            if ($slug !== '') {
+                Response::json(MenuService::detailBySlug($slug, true), 'Detail menu berhasil diambil.');
+                return;
+            }
+
             $id = (int) Request::get('id', 0);
             if ($id <= 0) {
-                throw new ValidationException('ID menu tidak valid.');
+                throw new ValidationException('ID atau slug menu tidak valid.');
             }
 
             $isAdmin = Auth::check() && Auth::role() === 'admin';

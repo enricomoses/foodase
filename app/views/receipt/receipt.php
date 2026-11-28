@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * View Struk Pembayaran 80 mm (FR-PAY-05).
  */
-$cafeName   = (string) ($cafeName ?? 'FoodEase');
+$cafeName   = (string) ($cafeName ?? 'FooDase');
 $order      = $order ?? [];
 $payment    = $payment ?? [];
 $items      = $items ?? [];

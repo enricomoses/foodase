@@ -10,7 +10,7 @@ use App\Core\BaseModel;
  */
 final class Menu extends BaseModel
 {
-    private const BASE_SELECT = "SELECT m.id, m.category_id, m.name, m.description, m.price,
+    private const BASE_SELECT = "SELECT m.id, m.category_id, m.name, m.slug, m.description, m.price,
                m.image, m.is_available, m.deleted_at, m.created_at, m.updated_at,
                COALESCE(m.badge, '') AS badge,
                COALESCE(m.serving_tag, 'Iced') AS serving_tag,
@@ -87,6 +87,79 @@ final class Menu extends BaseModel
     }
 
     /**
+     * Cari satu menu berdasarkan slug kanonis.
+     */
+    public static function findBySlug(string $slug, bool $includeSoftDeleted = false): ?array
+    {
+        $sql = self::BASE_SELECT . ' WHERE m.slug = :slug';
+        if (!$includeSoftDeleted) {
+            $sql .= ' AND m.deleted_at IS NULL';
+        }
+
+        return self::fetchOne($sql . ' LIMIT 1', [':slug' => $slug]);
+    }
+
+    /**
+     * Cek apakah slug sudah dipakai (termasuk soft-deleted karena UNIQUE index di DB).
+     */
+    public static function slugExists(string $slug, ?int $excludeId = null): bool
+    {
+        $sql    = 'SELECT COUNT(*) FROM menus WHERE slug = :slug';
+        $params = [':slug' => $slug];
+
+        if ($excludeId !== null && $excludeId > 0) {
+            $sql .= ' AND id != :exclude_id';
+            $params[':exclude_id'] = $excludeId;
+        }
+
+        return (int) self::fetchValue($sql . ' LIMIT 1', $params) > 0;
+    }
+
+    /**
+     * Ambil menu terkait dalam kategori yang sama (untuk halaman detail menu).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function findRelated(int $categoryId, int $excludeMenuId, int $limit = 4): array
+    {
+        $limit = max(1, min(12, $limit));
+        $sql   = self::BASE_SELECT
+            . ' WHERE m.deleted_at IS NULL AND m.is_available = 1 AND m.category_id = :cat_id AND m.id != :exclude_id'
+            . " ORDER BY m.badge DESC, m.name ASC LIMIT {$limit}";
+
+        return self::fetchAll($sql, [
+            ':cat_id'     => $categoryId,
+            ':exclude_id' => $excludeMenuId,
+        ]);
+    }
+
+    /**
+     * Ambil beberapa menu aktif berdasarkan daftar nama (untuk bagian Menu Unggulan).
+     *
+     * @param string[] $names
+     * @return array<string, array<string, mixed>> Diindeks berdasarkan nama persis
+     */
+    public static function findByNames(array $names): array
+    {
+        $clean = array_values(array_unique(array_filter(array_map('trim', $names), static fn(string $n): bool => $n !== '')));
+        if (empty($clean)) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, count($clean), '?'));
+        $rows = self::fetchAll(
+            self::BASE_SELECT . " WHERE m.deleted_at IS NULL AND m.name IN ({$placeholders})",
+            $clean
+        );
+
+        $indexed = [];
+        foreach ($rows as $row) {
+            $indexed[(string) $row['name']] = $row;
+        }
+        return $indexed;
+    }
+
+    /**
      * Ambil banyak menu aktif sekaligus berdasarkan daftar ID (menghindari N+1 query).
      *
      * @param int[] $ids
@@ -116,13 +189,14 @@ final class Menu extends BaseModel
     {
         $pdo  = self::db();
         $stmt = $pdo->prepare(
-            'INSERT INTO menus (category_id, name, description, price, image, is_available)
-             VALUES (:category_id, :name, :description, :price, :image, :is_available)'
+            'INSERT INTO menus (category_id, name, slug, description, price, image, is_available)
+             VALUES (:category_id, :name, :slug, :description, :price, :image, :is_available)'
         );
 
         $stmt->execute([
             ':category_id'  => (int) $data['category_id'],
             ':name'         => trim((string) $data['name']),
+            ':slug'         => trim((string) $data['slug']),
             ':description'  => isset($data['description']) && $data['description'] !== ''
                 ? trim((string) $data['description']) : null,
             ':price'        => (int) $data['price'],
@@ -151,6 +225,11 @@ final class Menu extends BaseModel
             ':price'        => (int) $data['price'],
             ':is_available' => isset($data['is_available']) ? (int) $data['is_available'] : 1,
         ];
+
+        if (!empty($data['slug'])) {
+            $sets[]          = 'slug = :slug';
+            $params[':slug'] = trim((string) $data['slug']);
+        }
 
         if (array_key_exists('image', $data)) {
             $sets[]           = 'image = :image';

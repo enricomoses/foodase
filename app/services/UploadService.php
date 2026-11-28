@@ -84,7 +84,7 @@ final class UploadService
 
     public static function deleteMenuImage(?string $filename): void
     {
-        if ($filename === null || $filename === '') {
+        if ($filename === null || $filename === '' || self::isExternalUrl($filename)) {
             return;
         }
 
@@ -102,7 +102,16 @@ final class UploadService
             return asset('img/placeholder-menu.svg');
         }
 
+        if (self::isExternalUrl($filename)) {
+            return $filename;
+        }
+
         $uploadDir = (string) Config::get('upload.dir', 'uploads/menus');
         return url(ltrim($uploadDir, '/') . '/' . $filename);
+    }
+
+    private static function isExternalUrl(string $value): bool
+    {
+        return str_starts_with($value, 'https://') || str_starts_with($value, 'http://');
     }
 }

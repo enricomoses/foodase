@@ -49,6 +49,80 @@ final class MenuService
     }
 
     /**
+     * Ambil detail menu berdasarkan slug untuk halaman /menu/[slug] dan API.
+     * Secara default tetap menampilkan menu yang sedang habis (dengan badge Habis) agar SEO/UX terjaga.
+     *
+     * @return array<string, mixed>
+     */
+    public static function detailBySlug(string $slug, bool $allowUnavailable = true): array
+    {
+        $cleanSlug = strtolower(trim($slug));
+        if ($cleanSlug === '' || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $cleanSlug)) {
+            throw new NotFoundException('Menu tidak ditemukan.');
+        }
+
+        $menu = Menu::findBySlug($cleanSlug);
+        if (!$menu) {
+            throw new NotFoundException('Menu tidak ditemukan.');
+        }
+
+        if (!$allowUnavailable && !(bool) $menu['is_available']) {
+            throw new NotFoundException('Menu tidak tersedia.');
+        }
+
+        return self::formatRow($menu, true);
+    }
+
+    /**
+     * Ambil daftar menu terkait dari kategori yang sama.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function related(int $categoryId, int $excludeMenuId, int $limit = 4): array
+    {
+        $rows = Menu::findRelated($categoryId, $excludeMenuId, $limit);
+        foreach ($rows as &$row) {
+            $row = self::formatRow($row, true);
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    /**
+     * Ambil peta menu aktif berdasarkan daftar nama (untuk Menu Unggulan homepage).
+     *
+     * @param string[] $names
+     * @return array<string, array<string, mixed>>
+     */
+    public static function findByNames(array $names): array
+    {
+        $rows = Menu::findByNames($names);
+        foreach ($rows as $name => $row) {
+            $rows[$name] = self::formatRow($row, true);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Hasilkan slug unik berbasis nama menu.
+     */
+    public static function generateUniqueSlug(string $name, ?int $excludeId = null): string
+    {
+        $base   = slugify($name);
+        $slug   = $base;
+        $suffix = 2;
+
+        while (Menu::slugExists($slug, $excludeId)) {
+            $slug = $base . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $slug;
+    }
+
+    /**
      * @param array<string, mixed>      $input
      * @param array<string, mixed>|null $imageFile Elemen $_FILES['image'] jika ada
      * @return array<string, mixed>
@@ -63,9 +137,11 @@ final class MenuService
         }
 
         try {
-            $id = Menu::create([
+            $name = trim((string) $input['name']);
+            $id   = Menu::create([
                 'category_id'  => (int) $input['category_id'],
-                'name'         => trim((string) $input['name']),
+                'name'         => $name,
+                'slug'         => self::generateUniqueSlug($name),
                 'description'  => ($input['description'] ?? '') !== '' ? trim((string) $input['description']) : null,
                 'price'        => (int) $input['price'],
                 'image'        => $imageName,
@@ -109,13 +185,19 @@ final class MenuService
             $newImageName = UploadService::storeMenuImage($imageFile);
         }
 
+        $newName    = trim((string) $input['name']);
         $updateData = [
             'category_id'  => (int) $input['category_id'],
-            'name'         => trim((string) $input['name']),
+            'name'         => $newName,
             'description'  => ($input['description'] ?? '') !== '' ? trim((string) $input['description']) : null,
             'price'        => (int) $input['price'],
             'is_available' => isset($input['is_available']) && $input['is_available'] !== '' ? (int) $input['is_available'] : 1,
         ];
+
+        // Perbarui slug hanya bila nama berubah atau slug belum terisi
+        if ($newName !== (string) ($existing['name'] ?? '') || empty($existing['slug'])) {
+            $updateData['slug'] = self::generateUniqueSlug($newName, $id);
+        }
 
         if ($newImageName !== null) {
             $updateData['image'] = $newImageName;
@@ -179,6 +261,8 @@ final class MenuService
         $row['id']           = (int) $row['id'];
         $row['category_id']  = (int) $row['category_id'];
         $row['price']        = (int) $row['price'];
+        $row['slug']         = !empty($row['slug']) ? (string) $row['slug'] : slugify((string) ($row['name'] ?? 'menu'));
+        $row['detail_url']   = menu_url($row['slug']);
         $row['image_url']    = UploadService::imageUrl($row['image'] ?? null);
         $row['is_available'] = (bool) $row['is_available'];
 

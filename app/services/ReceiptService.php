@@ -67,7 +67,7 @@ final class ReceiptService
             'order'    => $order ?? [],
             'payment'  => $payment ?? [],
             'items'    => $items,
-            'cafeName' => (string) Config::get('app.name', 'FoodEase'),
+            'cafeName' => (string) Config::get('app.name', 'FooDase'),
         ];
     }
 }
