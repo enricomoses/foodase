@@ -442,6 +442,7 @@
 }
 .lp-timeline {
     position: relative;
+    isolation: isolate;
     list-style: none;
     margin: 0;
     padding: 0 0 0 44px;
@@ -453,33 +454,36 @@
     content: "";
     position: absolute;
     left: 13px;
-    top: 18px;
-    bottom: 18px;
+    top: 38px;
+    bottom: 38px;
     width: 2px;
     background: rgba(255, 255, 255, 0.12);
     border-radius: 999px;
+    z-index: 0;
+    pointer-events: none;
 }
 .lp-timeline-fill {
     position: absolute;
     left: 13px;
-    top: 18px;
-    bottom: 18px;
+    top: 38px;
+    bottom: 38px;
     width: 2px;
     background: #2563EB;
     transform-origin: top;
     transform: scaleY(0);
     border-radius: 999px;
     will-change: transform;
-    z-index: 2;
+    z-index: 1;
+    pointer-events: none;
 }
 .lp-timeline li {
     position: relative;
+    z-index: 2;
     padding: 24px 28px;
     border-radius: 20px;
     background: #141413;
     border: 1px solid rgba(255, 255, 255, 0.08);
     transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-    contain: layout style;
 }
 .lp-timeline li:hover {
     border-color: rgba(255, 255, 255, 0.2);
