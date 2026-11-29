@@ -1410,3 +1410,158 @@ html[data-admin-theme="light"] .btn-admin-theme-toggle .icon-sun {
 html[data-admin-theme="light"] .btn-admin-theme-toggle .icon-moon {
     display: inline-flex;
 }
+
+/* ==========================================================================
+   RESPONSIVE & ACCESSIBILITY HARDENING (Admin Workspace)
+   - Viewport dinamis (menghindari bug 100vh di browser mobile)
+   - Target sentuh >= 44px pada layar sentuh
+   - Tabel menjadi kartu bertumpuk di mobile (label dari core/responsive-table.js)
+   - Mencegah auto-zoom iOS pada input, safe-area, reduced-motion, focus ring
+   ========================================================================== */
+@supports (height: 100dvh) {
+    body.fe-admin-body,
+    body.fe-admin-body > .flex-1 {
+        height: 100dvh;
+    }
+}
+
+.fe-admin-main {
+    overscroll-behavior: contain;
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
+}
+
+.fe-admin-header {
+    padding-top: env(safe-area-inset-top);
+    height: calc(64px + env(safe-area-inset-top));
+}
+
+.fe-admin-modal-panel {
+    max-height: 92vh;
+}
+
+@supports (height: 100dvh) {
+    .fe-admin-modal-panel {
+        max-height: 92dvh;
+    }
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #60A5FA;
+    outline-offset: 2px;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 1023px) {
+    .fe-admin-icon-btn,
+    .fe-admin-store-btn,
+    .fe-sidebar-toggle-btn,
+    .btn-admin-theme-toggle {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .fe-nav-item,
+    .fe-profile-menu-item {
+        min-height: 44px !important;
+    }
+}
+
+/* iOS Safari men-zoom otomatis jika font input < 16px */
+@media (max-width: 767px) {
+    .fe-admin-input,
+    .fe-admin-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    .fe-admin-main select,
+    .fe-admin-main textarea,
+    .fe-admin-modal-panel input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    .fe-admin-modal-panel textarea {
+        font-size: 16px;
+    }
+
+    .fe-admin-header .fe-admin-store-btn {
+        padding: 0;
+        justify-content: center;
+    }
+}
+
+/* Tabel -> kartu bertumpuk pada layar < 640px */
+@media (max-width: 639px) {
+    .fe-admin-table-wrap {
+        overflow-x: visible;
+    }
+
+    .fe-admin-table,
+    .fe-admin-table tbody,
+    .fe-admin-table tfoot,
+    .fe-admin-table tr,
+    .fe-admin-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .fe-admin-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .fe-admin-table tbody tr,
+    .fe-admin-table tfoot tr {
+        padding: 10px 14px;
+    }
+
+    .fe-admin-table tbody td,
+    .fe-admin-table tfoot td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 7px 0;
+        min-width: 0 !important;
+        text-align: right !important;
+        white-space: normal !important;
+    }
+
+    .fe-admin-table td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 38%;
+        max-width: 38%;
+        text-align: left;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8A8A84;
+    }
+
+    .fe-admin-table td[data-label=""]::before {
+        display: none;
+    }
+
+    .fe-admin-table td[colspan] {
+        display: block;
+        text-align: center !important;
+    }
+
+    html[data-admin-theme="light"] .fe-admin-table td[data-label]::before {
+        color: #6E6E68;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.fe-admin-main:focus { outline: none; }

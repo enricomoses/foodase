@@ -47,6 +47,7 @@ $layoutStyles  = [
   <?php require APP_PATH . '/views/partials/head.php'; ?>
 </head>
 <body class="fe-admin-body h-screen overflow-hidden flex font-sans antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black">Lewati ke konten utama</a>
   <?php require APP_PATH . '/views/partials/sidebar.php'; ?>
 
   <!-- Backdrop Mobile Drawer -->
@@ -129,7 +130,7 @@ $layoutStyles  = [
     </header>
 
     <?php $isLockedViewport = !empty($lockViewport); ?>
-    <main class="fe-admin-main<?= $isLockedViewport ? ' fe-admin-main--locked' : '' ?>">
+    <main id="main-content" class="fe-admin-main<?= $isLockedViewport ? ' fe-admin-main--locked' : '' ?>" tabindex="-1">
       <div class="mx-auto w-full max-w-[1380px]<?= $isLockedViewport ? ' lg:flex-1 lg:min-h-0 lg:flex lg:flex-col' : '' ?>">
         <?= $content ?? '' ?>
       </div>
@@ -138,6 +139,6 @@ $layoutStyles  = [
 
   <?php require APP_PATH . '/views/partials/modal.php'; ?>
   <?php require APP_PATH . '/views/partials/toast.php'; ?>
-  <?= View::partial('scripts-core', ['scripts' => $scripts ?? [], 'includeCart' => false]) ?>
+  <?= View::partial('scripts-core', ['scripts' => array_merge(['js/core/responsive-table.js'], $scripts ?? []), 'includeCart' => false]) ?>
 </body>
 </html>
