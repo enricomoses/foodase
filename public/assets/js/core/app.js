@@ -1,10 +1,12 @@
 /**
- * Konfigurasi global aplikasi, tema dark/light, flash toast, dan logout konfirmasi.
+ * Konfigurasi global aplikasi, sidebar collapsible & responsive drawer,
+ * tema dark/light, flash toast, dan konfirmasi logout.
  */
 (function ($) {
   'use strict';
 
   var THEME_KEY = 'foodease_theme';
+  var SIDEBAR_KEY = 'foodease_sidebar_collapsed';
 
   var csrfToken = $('meta[name="csrf-token"]').attr('content');
   if (csrfToken) {
@@ -21,7 +23,6 @@
       : 'Terjadi kesalahan pada server.';
 
     if (status === 401) {
-      // Jangan redirect saat di halaman login itu sendiri
       if (!window.location.pathname.endsWith('login.php')) {
         if (window.UI && typeof window.UI.toast === 'function') {
           window.UI.toast('error', 'Sesi berakhir. Mengalihkan ke login...');
@@ -44,7 +45,7 @@
     }
   });
 
-  // Pengelola Tema Dark & Light Mode (berbasis class html.dark — bersih tanpa inline style)
+  // Pengelola Tema Dark & Light Mode
   window.Theme = {
     isDark: function () {
       return document.documentElement.classList.contains('dark');
@@ -71,8 +72,155 @@
     }
   };
 
+  // Pengelola Sidebar Admin/Kasir (Collapsible Desktop + Responsive Mobile Drawer)
+  function initAdminSidebar() {
+    var $sidebar = $('#admin-sidebar');
+    if (!$sidebar.length) return;
+
+    var $backdrop = $('#sidebar-backdrop');
+    var $btnCollapse = $('#btn-sidebar-collapse');
+    var $btnMobileOpen = $('#btn-sidebar-mobile-open');
+    var $btnMobileClose = $('#btn-sidebar-mobile-close');
+    var $tooltip = null;
+
+    function isDesktop() {
+      return window.innerWidth >= 1024;
+    }
+
+    function isCollapsed() {
+      return document.documentElement.getAttribute('data-sidebar-collapsed') === 'true';
+    }
+
+    function syncCollapseAria() {
+      var collapsed = isCollapsed();
+      $btnCollapse
+        .attr('aria-expanded', collapsed ? 'false' : 'true')
+        .attr('title', collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar');
+    }
+
+    function setCollapsed(collapsed) {
+      if (collapsed) {
+        document.documentElement.setAttribute('data-sidebar-collapsed', 'true');
+      } else {
+        document.documentElement.removeAttribute('data-sidebar-collapsed');
+      }
+      try {
+        localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+      } catch (e) {}
+      syncCollapseAria();
+      hideRailTooltip();
+      document.dispatchEvent(new CustomEvent('sidebar:toggle', { detail: { collapsed: collapsed } }));
+    }
+
+    function openMobileDrawer() {
+      $sidebar.addClass('is-mobile-open');
+      $backdrop.addClass('is-open');
+      $btnMobileOpen.attr('aria-expanded', 'true');
+      $('body').addClass('overflow-hidden');
+    }
+
+    function closeMobileDrawer() {
+      $sidebar.removeClass('is-mobile-open');
+      $backdrop.removeClass('is-open');
+      $btnMobileOpen.attr('aria-expanded', 'false');
+      if ($('.fixed[role="dialog"]:not(.hidden)').length === 0) {
+        $('body').removeClass('overflow-hidden');
+      }
+    }
+
+    // Floating Tooltip unclipped untuk mode collapsed rail di desktop
+    function ensureTooltip() {
+      if (!$tooltip) {
+        $tooltip = $('<div id="fe-sidebar-rail-tooltip" role="tooltip"></div>').css({
+          position: 'fixed',
+          zIndex: 90,
+          padding: '6px 10px',
+          borderRadius: '7px',
+          backgroundColor: '#11110F',
+          border: '1px solid rgba(255,255,255,0.15)',
+          color: '#FBFBFA',
+          fontSize: '12px',
+          fontWeight: 500,
+          whiteSpace: 'nowrap',
+          pointerEvents: 'none',
+          boxShadow: '0 10px 26px rgba(0,0,0,0.72)',
+          opacity: 0,
+          transition: 'opacity 0.12s ease',
+          display: 'none'
+        }).appendTo('body');
+      }
+      return $tooltip;
+    }
+
+    function showRailTooltip(el) {
+      if (!isDesktop() || !isCollapsed()) return;
+      var text = $(el).find('.fe-nav-label').text().trim() || $(el).attr('data-nav-tooltip') || '';
+      if (!text) return;
+      var rect = el.getBoundingClientRect();
+      var $tip = ensureTooltip();
+      $tip.text(text).css({
+        display: 'block',
+        top: Math.round(rect.top + rect.height / 2) + 'px',
+        left: Math.round(rect.right + 10) + 'px',
+        transform: 'translateY(-50%)',
+        opacity: 1
+      });
+    }
+
+    function hideRailTooltip() {
+      if ($tooltip) {
+        $tooltip.css({ opacity: 0, display: 'none' });
+      }
+    }
+
+    syncCollapseAria();
+
+    $btnCollapse.on('click', function (e) {
+      e.preventDefault();
+      setCollapsed(!isCollapsed());
+    });
+
+    $btnMobileOpen.on('click', function (e) {
+      e.preventDefault();
+      openMobileDrawer();
+    });
+
+    $btnMobileClose.on('click', function (e) {
+      e.preventDefault();
+      closeMobileDrawer();
+    });
+
+    $backdrop.on('click', function () {
+      closeMobileDrawer();
+    });
+
+    $(document).on('keydown.adminSidebar', function (e) {
+      if (e.key === 'Escape' && $sidebar.hasClass('is-mobile-open')) {
+        closeMobileDrawer();
+      }
+    });
+
+    $sidebar.on('mouseenter focusin', '.fe-nav-item, .fe-sidebar-store-link', function () {
+      showRailTooltip(this);
+    });
+
+    $sidebar.on('mouseleave focusout', '.fe-nav-item, .fe-sidebar-store-link', function () {
+      hideRailTooltip();
+    });
+
+    $sidebar.find('.fe-sidebar-nav').on('scroll', hideRailTooltip);
+
+    $(window).on('resize.adminSidebar', function () {
+      hideRailTooltip();
+      if (isDesktop() && $sidebar.hasClass('is-mobile-open')) {
+        closeMobileDrawer();
+      }
+    });
+  }
+
   $(function () {
     window.Theme.updateIcons();
+    initAdminSidebar();
 
     $(document).on('click', '.btn-theme-toggle', function (e) {
       e.preventDefault();
