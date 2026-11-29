@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * View: Dashboard Admin (FR-RPT-06).
- * Layout: admin.php. Data hari ini dimuat via AJAX oleh admin-dashboard.js.
+ * View: Dashboard Admin (FR-RPT-06) — Dark Editorial FooDase.
+ * Data hari ini dimuat via AJAX oleh admin-dashboard.js.
  * Variabel: $name.
  */
 ?>
@@ -15,230 +15,246 @@ declare(strict_types=1);
   data-api-daily="<?= e(url('api/reports/daily.php')) ?>"
 >
 
-  <!-- Header Sambutan -->
-  <div class="rounded-xl border border-line bg-white p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div>
-      <h2 class="text-xl font-bold tracking-tight text-ink">
-        Halo, <?= e($name ?? 'Administrator') ?>!
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div class="space-y-1">
+      <div class="inline-flex items-center gap-2 text-xs font-mono text-subtle">
+        <?= icon('calendar', 'h-3.5 w-3.5 text-[#93C5FD]') ?>
+        <span id="dash-date-text">—</span>
+      </div>
+      <h2 class="font-ui text-2xl sm:text-[28px] font-bold tracking-tight text-ink leading-tight">
+        Halo, <?= e($name ?? 'Administrator') ?>
       </h2>
-      <p class="mt-0.5 text-xs text-subtle">
-        Ringkasan performa penjualan kafe untuk hari ini, <span class="font-medium text-ink" id="dash-date-text"></span>.
+      <p class="text-sm text-subtle">
+        Ringkasan performa penjualan dan antrean operasional kafe hari ini.
       </p>
     </div>
 
-    <!-- Tombol Pintasan Cepat Laporan -->
-    <div class="flex items-center gap-2">
-      <a
-        href="<?= e(url('admin/reports.php')) ?>"
-        class="h-9 px-4 rounded-full bg-black text-white text-xs font-medium hover:bg-neutral-800 transition-colors inline-flex items-center gap-2"
-      >
-        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-        </svg>
+    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+      <a href="<?= e(url('cashier/pos.php')) ?>" class="fe-btn-secondary">
+        <?= icon('pos', 'h-4 w-4') ?>
+        <span>Buka POS</span>
+      </a>
+      <a href="<?= e(url('admin/reports.php')) ?>" class="fe-btn-primary">
+        <?= icon('reports', 'h-4 w-4') ?>
         <span>Laporan Lengkap</span>
       </a>
     </div>
   </div>
 
   <!-- State Error Alert -->
-  <div id="dash-error" class="hidden rounded-xl border border-danger bg-danger-light p-4 text-danger text-sm flex items-center justify-between">
-    <span id="dash-error-text">Gagal memuat data dashboard.</span>
-    <button id="btn-dash-retry" class="h-8 px-3 rounded-full bg-danger text-white text-xs font-medium hover:bg-red-700">Coba Lagi</button>
+  <div id="dash-error" class="hidden fe-alert-danger p-4 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="alert">
+    <div class="flex items-center gap-2.5">
+      <?= icon('alert-circle', 'h-4 w-4 shrink-0') ?>
+      <span id="dash-error-text">Gagal memuat data dashboard.</span>
+    </div>
+    <button type="button" id="btn-dash-retry" class="fe-btn-danger-solid fe-btn-sm self-start sm:self-auto">
+      Coba Lagi
+    </button>
   </div>
 
-  <!-- 4 Kartu Ringkasan Hari Ini (FR-RPT-06) -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-
-    <!-- Kartu 1: Pendapatan Hari Ini -->
-    <div class="rounded-xl border border-line bg-white p-4 space-y-1">
-      <p class="text-[11px] font-medium text-subtle uppercase tracking-wider">Pendapatan Hari Ini</p>
-      <div id="dash-today-revenue" class="text-xl font-bold tracking-tight text-ink tabular-nums">
-        <span class="inline-block h-7 w-28 bg-surface rounded animate-pulse"></span>
+  <!-- 4 KPI Ringkasan Hari Ini -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <!-- KPI 1: Pendapatan Hari Ini -->
+    <div class="fe-admin-kpi">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-subtle">Pendapatan Hari Ini</p>
+        <span class="fe-admin-kpi-icon fe-admin-kpi-icon--azure">
+          <?= icon('wallet', 'h-[18px] w-[18px]') ?>
+        </span>
       </div>
-      <p class="text-[11px] text-subtle">Dari transaksi lunas</p>
+      <div>
+        <div id="dash-today-revenue" class="font-ui text-2xl font-bold tracking-tight text-ink tabular-nums">
+          <span class="inline-block h-7 w-32 rounded-md fe-skeleton"></span>
+        </div>
+        <p class="mt-1 text-xs text-subtle">Total transaksi lunas hari ini</p>
+      </div>
     </div>
 
-    <!-- Kartu 2: Transaksi Selesai/Lunas -->
-    <div class="rounded-xl border border-line bg-white p-4 space-y-1">
-      <p class="text-[11px] font-medium text-subtle uppercase tracking-wider">Transaksi Lunas</p>
-      <div id="dash-today-count" class="text-xl font-bold tracking-tight text-ink tabular-nums">
-        <span class="inline-block h-7 w-20 bg-surface rounded animate-pulse"></span>
+    <!-- KPI 2: Transaksi Lunas -->
+    <div class="fe-admin-kpi">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-subtle">Transaksi Lunas</p>
+        <span class="fe-admin-kpi-icon fe-admin-kpi-icon--emerald">
+          <?= icon('receipt', 'h-[18px] w-[18px]') ?>
+        </span>
       </div>
-      <p class="text-[11px] text-subtle">Pembayaran berhasil</p>
+      <div>
+        <div id="dash-today-count" class="font-ui text-2xl font-bold tracking-tight text-ink tabular-nums">
+          <span class="inline-block h-7 w-24 rounded-md fe-skeleton"></span>
+        </div>
+        <p class="mt-1 text-xs text-subtle">Pembayaran terkonfirmasi</p>
+      </div>
     </div>
 
-    <!-- Kartu 3: Pesanan Belum Dibayar -->
-    <div class="rounded-xl border border-line bg-white p-4 space-y-1">
-      <p class="text-[11px] font-medium text-subtle uppercase tracking-wider">Belum Dibayar</p>
-      <div id="dash-today-unpaid" class="text-xl font-bold tracking-tight text-ink tabular-nums">
-        <span class="inline-block h-7 w-16 bg-surface rounded animate-pulse"></span>
+    <!-- KPI 3: Belum Dibayar -->
+    <div class="fe-admin-kpi">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-subtle">Belum Dibayar</p>
+        <span class="fe-admin-kpi-icon fe-admin-kpi-icon--amber">
+          <?= icon('clock', 'h-[18px] w-[18px]') ?>
+        </span>
       </div>
-      <p class="text-[11px] text-subtle">Menunggu kasir</p>
+      <div>
+        <div id="dash-today-unpaid" class="font-ui text-2xl font-bold tracking-tight text-ink tabular-nums">
+          <span class="inline-block h-7 w-20 rounded-md fe-skeleton"></span>
+        </div>
+        <p class="mt-1 text-xs text-subtle">Menunggu pembayaran kasir</p>
+      </div>
     </div>
 
-    <!-- Kartu 4: Pesanan Sedang Diproses -->
-    <div class="rounded-xl border border-line bg-white p-4 space-y-1">
-      <p class="text-[11px] font-medium text-subtle uppercase tracking-wider">Sedang Diproses</p>
-      <div id="dash-today-processing" class="text-xl font-bold tracking-tight text-ink tabular-nums">
-        <span class="inline-block h-7 w-16 bg-surface rounded animate-pulse"></span>
+    <!-- KPI 4: Sedang Diproses -->
+    <div class="fe-admin-kpi">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-subtle">Sedang Diproses</p>
+        <span class="fe-admin-kpi-icon">
+          <?= icon('orders', 'h-[18px] w-[18px]') ?>
+        </span>
       </div>
-      <p class="text-[11px] text-subtle">Disiapkan dapur</p>
+      <div>
+        <div id="dash-today-processing" class="font-ui text-2xl font-bold tracking-tight text-ink tabular-nums">
+          <span class="inline-block h-7 w-20 rounded-md fe-skeleton"></span>
+        </div>
+        <p class="mt-1 text-xs text-subtle">Sedang disiapkan dapur</p>
+      </div>
     </div>
-
   </div>
 
   <!-- Chart Pendapatan 7 Hari Terakhir -->
-  <div class="rounded-xl border border-line bg-white p-5 space-y-4">
-    <div class="flex items-center justify-between">
+  <section class="fe-admin-card p-5 sm:p-6 space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h3 class="text-base font-bold text-ink tracking-tight">Pendapatan 7 Hari Terakhir</h3>
-        <p class="text-xs text-subtle">Tren pendapatan harian dari transaksi yang sudah lunas</p>
+        <h3 class="font-ui text-base sm:text-lg font-bold tracking-tight text-ink">Pendapatan 7 Hari Terakhir</h3>
+        <p class="text-xs text-subtle mt-0.5">Tren pendapatan harian dari seluruh pembayaran berstatus lunas</p>
       </div>
-      <div id="dash-chart-total" class="text-right hidden">
-        <p class="text-xs text-subtle">Total 7 Hari</p>
-        <p class="text-base font-bold text-ink tabular-nums" id="dash-chart-total-val">—</p>
+      <div id="dash-chart-total" class="hidden sm:text-right px-3.5 py-2 rounded-lg bg-[#151512] border border-white/[0.07]">
+        <p class="text-[10.5px] font-mono uppercase tracking-wider text-subtle">Akumulasi 7 Hari</p>
+        <p class="font-mono text-base font-bold text-[#93C5FD] tabular-nums mt-0.5" id="dash-chart-total-val">—</p>
       </div>
     </div>
 
     <!-- Skeleton Chart -->
-    <div id="dash-chart-loading" class="h-48 rounded-lg bg-surface animate-pulse"></div>
+    <div id="dash-chart-loading" class="h-56 rounded-xl fe-skeleton"></div>
 
     <!-- State Kosong Chart -->
-    <div id="dash-chart-empty" class="hidden h-48 flex items-center justify-center text-sm text-subtle">
-      Belum ada data pendapatan untuk 7 hari terakhir.
+    <div id="dash-chart-empty" class="hidden h-56 rounded-xl border border-dashed border-white/[0.08] bg-[#151512] flex flex-col items-center justify-center text-center px-4">
+      <span class="fe-admin-kpi-icon mb-2.5"><?= icon('reports', 'h-5 w-5') ?></span>
+      <p class="text-sm font-semibold text-ink">Belum ada transaksi 7 hari terakhir</p>
+      <p class="text-xs text-subtle mt-1">Grafik pendapatan harian akan muncul otomatis setelah pembayaran dicatat.</p>
     </div>
 
     <!-- Canvas Chart -->
-    <div id="dash-chart-wrap" class="hidden revenue-chart-wrap" style="height:200px">
+    <div id="dash-chart-wrap" class="hidden revenue-chart-wrap relative" style="height:230px">
       <canvas id="dash-revenue-chart"></canvas>
+      <div id="dash-chart-tooltip" class="fe-chart-tooltip hidden"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Baris Grid: 5 Menu Terlaris & Pintasan Operasional -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Grid Bawah: 5 Menu Terlaris & Aksi Cepat -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
     <!-- Kolom Kiri (7 Kolom): 5 Menu Terlaris Hari Ini -->
-    <div class="lg:col-span-7 rounded-xl border border-line bg-white p-5 space-y-4">
-      <div class="flex items-center justify-between">
+    <section class="lg:col-span-7 fe-admin-card overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-white/[0.07] flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-base font-bold text-ink tracking-tight">5 Menu Terlaris Hari Ini</h3>
-          <p class="text-xs text-subtle">Paling diminati pelanggan hari ini</p>
+          <h3 class="font-ui text-base font-bold tracking-tight text-ink">5 Menu Terlaris Hari Ini</h3>
+          <p class="text-xs text-subtle mt-0.5">Peringkat item berdasarkan kuantitas terjual</p>
         </div>
+        <a href="<?= e(url('admin/menus.php')) ?>" class="text-xs font-medium text-[#93C5FD] hover:text-white transition-colors shrink-0">
+          Kelola Menu
+        </a>
       </div>
 
       <!-- Loading Skeleton 5 Menu -->
-      <div id="dash-bestsellers-loading" class="space-y-2.5 py-1">
+      <div id="dash-bestsellers-loading" class="p-5 sm:p-6 space-y-3">
         <?php for ($i = 0; $i < 5; $i++): ?>
-          <div class="h-9 rounded-lg bg-surface animate-pulse"></div>
+          <div class="h-10 rounded-lg fe-skeleton"></div>
         <?php endfor; ?>
       </div>
 
       <!-- State Kosong -->
-      <div id="dash-bestsellers-empty" class="hidden p-8 text-center text-sm text-subtle">
-        Belum ada menu yang terjual hari ini.
+      <div id="dash-bestsellers-empty" class="hidden py-14 px-6 text-center">
+        <p class="text-sm font-medium text-ink">Belum ada penjualan hari ini</p>
+        <p class="text-xs text-subtle mt-1">Daftar menu terlaris akan tampil setelah pesanan hari ini dibayar.</p>
       </div>
 
       <!-- Tabel 5 Menu -->
-      <div id="dash-bestsellers-content" class="hidden overflow-x-auto">
-        <table class="w-full text-sm">
+      <div id="dash-bestsellers-content" class="hidden fe-admin-table-wrap">
+        <table class="fe-admin-table">
           <thead>
-            <tr class="border-b border-line text-xs text-subtle font-medium text-left">
-              <th class="pb-2 w-8">#</th>
-              <th class="pb-2">Menu</th>
-              <th class="pb-2 text-right">Terjual</th>
-              <th class="pb-2 text-right">Pendapatan</th>
+            <tr>
+              <th class="w-12">#</th>
+              <th>Menu</th>
+              <th class="text-right">Terjual</th>
+              <th class="text-right">Pendapatan</th>
             </tr>
           </thead>
-          <tbody id="dash-bestsellers-tbody" class="divide-y divide-line"></tbody>
+          <tbody id="dash-bestsellers-tbody"></tbody>
         </table>
       </div>
-    </div>
+    </section>
 
-    <!-- Kolom Kanan (5 Kolom): Pintasan Navigasi Cepat -->
-    <div class="lg:col-span-5 rounded-xl border border-line bg-white p-5 space-y-4">
+    <!-- Kolom Kanan (5 Kolom): Aksi Cepat -->
+    <section class="lg:col-span-5 fe-admin-card p-5 sm:p-6 space-y-4">
       <div>
-        <h3 class="text-base font-bold text-ink tracking-tight">Aksi Cepat</h3>
-        <p class="text-xs text-subtle">Akses langsung ke modul kafe</p>
+        <h3 class="font-ui text-base font-bold tracking-tight text-ink">Aksi Cepat</h3>
+        <p class="text-xs text-subtle mt-0.5">Pintasan langsung ke modul operasional kafe</p>
       </div>
 
-      <div class="grid grid-cols-1 gap-2">
-        <!-- Pintasan POS -->
-        <a
-          href="<?= e(url('cashier/pos.php')) ?>"
-          class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-surface hover:bg-neutral-200 transition-colors group"
-        >
-          <div class="flex items-center gap-3">
-            <div class="h-9 w-9 rounded-full bg-white flex items-center justify-center text-ink">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-ink">Buka POS Kasir</p>
-              <p class="text-[11px] text-subtle">Entri pesanan langsung</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+        <a href="<?= e(url('cashier/pos.php')) ?>" class="fe-quick-link group">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="fe-quick-link-icon"><?= icon('pos', 'h-[18px] w-[18px]') ?></span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink truncate">Buka POS Kasir</p>
+              <p class="text-xs text-subtle truncate">Input pesanan langsung di konter</p>
             </div>
           </div>
-          <svg class="h-4 w-4 text-subtle group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="text-subtle group-hover:text-ink group-hover:translate-x-0.5 transition-all shrink-0">
+            <?= icon('chevron-right', 'h-4 w-4') ?>
+          </span>
         </a>
 
-        <!-- Pintasan Pesanan Masuk -->
-        <a
-          href="<?= e(url('cashier/index.php')) ?>"
-          class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-surface hover:bg-neutral-200 transition-colors group"
-        >
-          <div class="flex items-center gap-3">
-            <div class="h-9 w-9 rounded-full bg-white flex items-center justify-center text-ink">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-ink">Antrean Pesanan</p>
-              <p class="text-[11px] text-subtle">Pantau status pesanan dapur</p>
+        <a href="<?= e(url('admin/orders.php')) ?>" class="fe-quick-link group">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="fe-quick-link-icon"><?= icon('orders', 'h-[18px] w-[18px]') ?></span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink truncate">Antrean Pesanan</p>
+              <p class="text-xs text-subtle truncate">Pantau pembayaran & status dapur</p>
             </div>
           </div>
-          <svg class="h-4 w-4 text-subtle group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="text-subtle group-hover:text-ink group-hover:translate-x-0.5 transition-all shrink-0">
+            <?= icon('chevron-right', 'h-4 w-4') ?>
+          </span>
         </a>
 
-        <!-- Pintasan Kelola Menu -->
-        <a
-          href="<?= e(url('admin/menus.php')) ?>"
-          class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-surface hover:bg-neutral-200 transition-colors group"
-        >
-          <div class="flex items-center gap-3">
-            <div class="h-9 w-9 rounded-full bg-white flex items-center justify-center text-ink">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-ink">Kelola Menu</p>
-              <p class="text-[11px] text-subtle">Tambah, harga, stok menu</p>
+        <a href="<?= e(url('admin/menus.php')) ?>" class="fe-quick-link group">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="fe-quick-link-icon"><?= icon('menus', 'h-[18px] w-[18px]') ?></span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink truncate">Kelola Katalog Menu</p>
+              <p class="text-xs text-subtle truncate">Tambah menu, ubah harga & stok</p>
             </div>
           </div>
-          <svg class="h-4 w-4 text-subtle group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="text-subtle group-hover:text-ink group-hover:translate-x-0.5 transition-all shrink-0">
+            <?= icon('chevron-right', 'h-4 w-4') ?>
+          </span>
         </a>
 
-        <!-- Pintasan Riwayat Pembayaran -->
-        <a
-          href="<?= e(url('cashier/history.php')) ?>"
-          class="flex items-center justify-between p-3.5 rounded-xl border border-line bg-surface hover:bg-neutral-200 transition-colors group"
-        >
-          <div class="flex items-center gap-3">
-            <div class="h-9 w-9 rounded-full bg-white flex items-center justify-center text-ink">
-              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-ink">Riwayat Transaksi</p>
-              <p class="text-[11px] text-subtle">Struk & void transaksi</p>
+        <a href="<?= e(url('cashier/history.php')) ?>" class="fe-quick-link group">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="fe-quick-link-icon"><?= icon('history', 'h-[18px] w-[18px]') ?></span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink truncate">Riwayat Transaksi</p>
+              <p class="text-xs text-subtle truncate">Cetak ulang struk & kelola void</p>
             </div>
           </div>
-          <svg class="h-4 w-4 text-subtle group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="text-subtle group-hover:text-ink group-hover:translate-x-0.5 transition-all shrink-0">
+            <?= icon('chevron-right', 'h-4 w-4') ?>
+          </span>
         </a>
       </div>
-    </div>
+    </section>
 
   </div>
 

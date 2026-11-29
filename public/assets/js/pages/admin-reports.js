@@ -1,6 +1,5 @@
 /**
- * Script Halaman Laporan Penjualan Admin (FR-RPT-01..07).
- * Gaya Uber Eats: Bersih, dominan hitam-putih, tanpa chart library eksternal.
+ * Script Halaman Laporan Penjualan Admin (FR-RPT-01..07) — Dark Editorial FooDase.
  */
 $(function () {
   'use strict';
@@ -13,9 +12,6 @@ $(function () {
     exportUrl:      $root.data('export-url') || window.Api.resolveUrl('api/reports/export.php')
   };
 
-  /**
-   * Helper format tanggal ke string YYYY-MM-DD
-   */
   function formatDate(d) {
     const year  = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -23,9 +19,6 @@ $(function () {
     return `${year}-${month}-${day}`;
   }
 
-  /**
-   * Helper format Rupiah aman
-   */
   function fmtRupiah(amount) {
     if (window.Fmt && typeof window.Fmt.rupiah === 'function') {
       return window.Fmt.rupiah(amount);
@@ -33,9 +26,6 @@ $(function () {
     return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
   }
 
-  /**
-   * Helper format tanggal tampilan Indonesia (DD MMM YYYY)
-   */
   function fmtDisplayDate(dateStr) {
     if (!dateStr) return '-';
     const parts = dateStr.split('-');
@@ -48,39 +38,26 @@ $(function () {
     return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
   }
 
-  /**
-   * Escape HTML string
-   */
-  function escHtml(str) {
-    return window.UI.escape(str);
-  }
-
-  /**
-   * Inisialisasi rentang tanggal default (awal bulan s.d. hari ini)
-   */
   function initDates() {
     const now = new Date();
     const today = formatDate(now);
-
     const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startMonth = formatDate(firstOfMonth);
 
     $('#report-from').val(startMonth);
     $('#report-to').val(today);
+    $('.btn-quick-date').removeClass('is-active');
+    $('.btn-quick-date[data-range="month"]').addClass('is-active');
   }
 
-  /**
-   * Event bindings
-   */
   function bindEvents() {
-    // Tombol Cepat Periode
     $('.btn-quick-date').on('click', function () {
       const range = $(this).data('range');
       const now = new Date();
       const today = formatDate(now);
 
-      $('.btn-quick-date').removeClass('bg-black text-white').addClass('bg-surface text-ink');
-      $(this).removeClass('bg-surface text-ink').addClass('bg-black text-white');
+      $('.btn-quick-date').removeClass('is-active');
+      $(this).addClass('is-active');
 
       if (range === 'today') {
         $('#report-from').val(today);
@@ -99,25 +76,22 @@ $(function () {
       loadAllReports();
     });
 
-    // Tombol Terapkan
     $('#btn-apply-report').on('click', function () {
-      $('.btn-quick-date').removeClass('bg-black text-white').addClass('bg-surface text-ink');
+      $('.btn-quick-date').removeClass('is-active');
       loadAllReports();
     });
 
-    // Tekan Enter pada input tanggal
     $('#report-from, #report-to').on('keydown', function (e) {
       if (e.key === 'Enter') {
+        $('.btn-quick-date').removeClass('is-active');
         loadAllReports();
       }
     });
 
-    // Coba Lagi saat error
     $('#btn-report-retry').on('click', function () {
       loadAllReports();
     });
 
-    // Ekspor CSV
     $('#btn-export-csv').on('click', function () {
       const from = $('#report-from').val().trim();
       const to   = $('#report-to').val().trim();
@@ -132,9 +106,6 @@ $(function () {
     });
   }
 
-  /**
-   * Muat seluruh data laporan
-   */
   function loadAllReports() {
     const from = $('#report-from').val().trim();
     const to   = $('#report-to').val().trim();
@@ -154,20 +125,17 @@ $(function () {
 
     const params = { from: from, to: to };
 
-    // 1. Muat Summary & Breakdown Metode
     const p1 = Api.get(cfg.apiSummary, params)
       .then(function (res) {
         renderSummary(res.data?.summary || {});
         renderMethods(res.data?.by_method || [], res.data?.summary?.total_revenue || 0);
       });
 
-    // 2. Muat 10 Menu Terlaris
     const p2 = Api.get(cfg.apiBestSellers, Object.assign({}, params, { limit: 10 }))
       .then(function (res) {
         renderBestSellers(res.data?.items || []);
       });
 
-    // 3. Muat Pendapatan Harian
     const p3 = Api.get(cfg.apiDaily, params)
       .then(function (res) {
         renderDaily(res.data?.daily || []);
@@ -182,9 +150,6 @@ $(function () {
       });
   }
 
-  /**
-   * Render kartu ringkasan
-   */
   function renderSummary(summary) {
     const rev   = summary.total_revenue || 0;
     const count = summary.transaction_count || 0;
@@ -195,9 +160,6 @@ $(function () {
     $('#card-average').text(fmtRupiah(avg));
   }
 
-  /**
-   * Render menu terlaris (dengan bar horizontal Tailwind sederhana)
-   */
   function renderBestSellers(items) {
     const $tbody = $('#bestsellers-tbody').empty();
 
@@ -214,39 +176,30 @@ $(function () {
 
     items.forEach(function (item, index) {
       const percent = Math.min(Math.round((item.total_qty / maxQty) * 100), 100);
+      const $tr = $('<tr>');
 
-      const $tr = $('<tr>').addClass('hover:bg-surface transition-colors');
-
-      // Rank
       $('<td>')
-        .addClass('py-3 text-xs font-mono font-bold text-subtle')
-        .text(index + 1)
+        .addClass('font-mono text-xs font-semibold text-subtle')
+        .text(String(index + 1).padStart(2, '0'))
         .appendTo($tr);
 
-      // Nama Menu + Bar visualisasi
-      const $tdMenu = $('<td>').addClass('py-3 pr-4');
+      const $tdMenu = $('<td>');
+      $('<div>').addClass('text-sm font-medium text-ink').text(item.menu_name).appendTo($tdMenu);
+      const $barWrap = $('<div>').addClass('h-1.5 w-full rounded-full overflow-hidden mt-2').css('background', 'rgba(255,255,255,0.06)');
       $('<div>')
-        .addClass('text-xs font-medium text-ink')
-        .text(item.menu_name)
-        .appendTo($tdMenu);
-
-      const $barWrap = $('<div>').addClass('h-1.5 w-full bg-surface rounded-full overflow-hidden mt-1.5');
-      $('<div>')
-        .addClass('h-full bg-black rounded-full transition-all duration-300')
-        .css('width', percent + '%')
+        .addClass('h-full rounded-full transition-all duration-300')
+        .css({ width: percent + '%', background: index === 0 ? '#3B82F6' : '#2563EB' })
         .appendTo($barWrap);
       $barWrap.appendTo($tdMenu);
       $tdMenu.appendTo($tr);
 
-      // Terjual
       $('<td>')
-        .addClass('py-3 text-right text-xs font-medium text-ink tabular-nums')
+        .addClass('text-right font-mono text-xs text-[#BCBCB6] tabular-nums whitespace-nowrap')
         .text(Number(item.total_qty).toLocaleString('id-ID') + ' porsi')
         .appendTo($tr);
 
-      // Pendapatan
       $('<td>')
-        .addClass('py-3 text-right text-xs font-bold text-ink tabular-nums')
+        .addClass('text-right font-mono text-xs font-semibold text-ink tabular-nums whitespace-nowrap')
         .text(fmtRupiah(item.total_revenue))
         .appendTo($tr);
 
@@ -254,9 +207,6 @@ $(function () {
     });
   }
 
-  /**
-   * Render breakdown pendapatan per metode pembayaran
-   */
   function renderMethods(methods, totalRevenue) {
     const $container = $('#methods-content').empty();
 
@@ -270,36 +220,34 @@ $(function () {
     $('#methods-content').removeClass('hidden');
 
     methods.forEach(function (m) {
-      const label = (m.method === 'cash') ? 'Tunai (Cash)' : 'QRIS';
+      const isCash  = m.method === 'cash';
+      const label   = isCash ? 'Tunai (Cash)' : 'QRIS Digital';
       const percent = totalRevenue > 0 ? Math.round((m.total_revenue / totalRevenue) * 100) : 0;
+      const barColor = isCash ? '#2563EB' : '#10B981';
 
-      const $card = $('<div>').addClass('p-4 rounded-xl border border-line bg-surface/50 space-y-2');
+      const $card = $('<div>').addClass('p-4 rounded-xl border border-white/[0.08] bg-[#151512] space-y-3');
 
-      const $top = $('<div>').addClass('flex items-center justify-between');
-      $('<span>').addClass('text-xs font-bold text-ink').text(label).appendTo($top);
-      $('<span>').addClass('text-xs font-bold text-ink tabular-nums').text(fmtRupiah(m.total_revenue)).appendTo($top);
+      const $top = $('<div>').addClass('flex items-center justify-between gap-2');
+      $('<span>').addClass('text-sm font-semibold text-ink').text(label).appendTo($top);
+      $('<span>').addClass('font-mono text-sm font-bold text-ink tabular-nums').text(fmtRupiah(m.total_revenue)).appendTo($top);
       $top.appendTo($card);
 
-      // Progress bar proporsi
-      const $barWrap = $('<div>').addClass('h-2 w-full bg-line rounded-full overflow-hidden');
+      const $barWrap = $('<div>').addClass('h-2 w-full rounded-full overflow-hidden').css('background', 'rgba(255,255,255,0.06)');
       $('<div>')
-        .addClass('h-full bg-black rounded-full')
-        .css('width', percent + '%')
+        .addClass('h-full rounded-full transition-all duration-300')
+        .css({ width: percent + '%', background: barColor })
         .appendTo($barWrap);
       $barWrap.appendTo($card);
 
-      const $bot = $('<div>').addClass('flex items-center justify-between text-[11px] text-subtle');
+      const $bot = $('<div>').addClass('flex items-center justify-between text-xs text-subtle font-mono');
       $('<span>').text(Number(m.transaction_count).toLocaleString('id-ID') + ' transaksi').appendTo($bot);
-      $('<span>').text(percent + '% dari total').appendTo($bot);
+      $('<span>').text(percent + '% kontribusi').appendTo($bot);
       $bot.appendTo($card);
 
       $container.append($card);
     });
   }
 
-  /**
-   * Render tabel pendapatan harian
-   */
   function renderDaily(dailyList) {
     const $tbody = $('#daily-tbody').empty();
 
@@ -319,20 +267,20 @@ $(function () {
       sumCount += row.transaction_count;
       sumRev   += row.total_revenue;
 
-      const $tr = $('<tr>').addClass('border-b border-line hover:bg-surface transition-colors');
+      const $tr = $('<tr>');
 
       $('<td>')
-        .addClass('h-11 px-4 text-xs font-medium text-ink')
+        .addClass('text-sm font-medium text-ink whitespace-nowrap')
         .text(fmtDisplayDate(row.date))
         .appendTo($tr);
 
       $('<td>')
-        .addClass('h-11 px-4 text-right text-xs tabular-nums text-subtle')
+        .addClass('text-right font-mono text-xs tabular-nums text-[#BCBCB6] whitespace-nowrap')
         .text(Number(row.transaction_count).toLocaleString('id-ID') + ' transaksi')
         .appendTo($tr);
 
       $('<td>')
-        .addClass('h-11 px-4 text-right text-xs font-bold tabular-nums text-ink')
+        .addClass('text-right font-mono text-xs font-semibold tabular-nums text-ink whitespace-nowrap')
         .text(fmtRupiah(row.total_revenue))
         .appendTo($tr);
 
@@ -343,9 +291,6 @@ $(function () {
     $('#daily-foot-total').text(fmtRupiah(sumRev));
   }
 
-  /**
-   * Helper pengaturan state loading
-   */
   function setLoadingState(isLoading) {
     if (isLoading) {
       $('#bestsellers-loading, #methods-loading, #daily-loading').removeClass('hidden');
@@ -355,22 +300,15 @@ $(function () {
     }
   }
 
-  /**
-   * Tampilkan pesan error
-   */
   function showError(msg) {
     $('#report-error-text').text(msg);
     $('#report-error').removeClass('hidden');
   }
 
-  /**
-   * Sembunyikan error
-   */
   function hideError() {
     $('#report-error').addClass('hidden');
   }
 
-  // Inisialisasi
   initDates();
   bindEvents();
   loadAllReports();

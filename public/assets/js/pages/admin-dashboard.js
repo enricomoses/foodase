@@ -1,5 +1,5 @@
 /**
- * Script Halaman Dashboard Admin (FR-RPT-06).
+ * Script Halaman Dashboard Admin (FR-RPT-06) — Dark Editorial FooDase.
  * Memakai endpoint reports/summary.php, reports/best-sellers.php, reports/daily.php.
  * Chart pendapatan 7 hari menggunakan Canvas API native (tanpa library tambahan).
  */
@@ -12,6 +12,10 @@ $(function () {
     apiBestSellers: $root.data('api-best-sellers') || window.Api.resolveUrl('api/reports/best-sellers.php'),
     apiDaily:       $root.data('api-daily') || window.Api.resolveUrl('api/reports/daily.php')
   };
+
+  let chartBarRects = [];
+  let hoveredIdx = -1;
+  let chartObserver = null;
 
   /* ── Helpers ─────────────────────────────────────────────────────────── */
 
@@ -37,114 +41,141 @@ $(function () {
   }
 
   function formatLongDate(d) {
+    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const months = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
       'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
     ];
-    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   }
 
   function formatShortDate(dateStr) {
-    // "YYYY-MM-DD" → "DD/MM"
     if (!dateStr) return '';
     const parts = dateStr.split('-');
     if (parts.length < 3) return dateStr;
-    return parts[2] + '/' + parts[1];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+    const mIdx = parseInt(parts[1], 10) - 1;
+    return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]}`;
   }
 
-  /* ── Chart Revenue (Canvas Native) ───────────────────────────────────── */
+  /* ── Chart Revenue (Canvas Native — Dark Editorial Palette) ──────────── */
 
-  function isDarkMode() {
-    return document.documentElement.classList.contains('dark');
-  }
-
-  function drawRevenueChart(canvas, labels, values) {
+  function drawRevenueChart(canvas, labels, values, activeIndex) {
+    if (!canvas || !canvas.parentElement) return;
     const dpr    = window.devicePixelRatio || 1;
     const rect   = canvas.parentElement.getBoundingClientRect();
-    const W      = rect.width  || canvas.parentElement.offsetWidth  || 600;
-    const H      = rect.height || canvas.parentElement.offsetHeight || 200;
+    const W      = Math.max(260, Math.floor(rect.width || canvas.parentElement.offsetWidth || 600));
+    const H      = Math.max(180, Math.floor(rect.height || canvas.parentElement.offsetHeight || 230));
 
     canvas.width  = W * dpr;
     canvas.height = H * dpr;
     canvas.style.width  = W + 'px';
     canvas.style.height = H + 'px';
 
-    const ctx  = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const dark    = isDarkMode();
-    const padTop  = 24;
-    const padBot  = 36;
-    const padLeft = 60;
-    const padRight= 16;
-    const chartW  = W - padLeft - padRight;
-    const chartH  = H - padTop - padBot;
+    const isCompact = W < 440;
+    const padTop    = 26;
+    const padBot    = 34;
+    const padLeft   = isCompact ? 50 : 66;
+    const padRight  = 14;
+    const chartW    = W - padLeft - padRight;
+    const chartH    = H - padTop - padBot;
 
-    // Warna sesuai tema
-    const colGrid    = dark ? '#2a2a2a' : '#E2E2E2';
-    const colLabel   = dark ? '#888888' : '#545454';
-    const colBar     = dark ? '#ffffff' : '#000000';
-    const colBarHov  = dark ? '#cccccc' : '#333333';
-    const colValue   = dark ? '#cccccc' : '#545454';
-    const colToday   = dark ? '#06C167' : '#048848';   // accent untuk hari ini (hari terakhir)
+    const colGrid      = 'rgba(255, 255, 255, 0.07)';
+    const colAxis      = 'rgba(255, 255, 255, 0.14)';
+    const colLabel     = '#8A8A84';
+    const colLabelHot  = '#FBFBFA';
+    const colBar       = '#2563EB';
+    const colBarHover  = '#3B82F6';
+    const colToday     = '#10B981';
+    const colTodayHov  = '#34D399';
+    const colZeroTrack = 'rgba(255, 255, 255, 0.04)';
+    const colValue     = '#BCBCB6';
 
-    const maxVal   = Math.max(...values, 1);
-    const n        = labels.length;
-    const barGap   = 8;
-    const barW     = Math.max(12, (chartW - barGap * (n + 1)) / n);
-    const barStep  = (chartW - barGap * (n + 1)) / n + barGap;
+    const maxVal  = Math.max(...values, 1);
+    const n       = labels.length || 7;
+    const slotW   = chartW / n;
+    const barW    = Math.max(14, Math.min(48, slotW * 0.56));
 
     ctx.clearRect(0, 0, W, H);
+    chartBarRects = [];
 
-    // Grid lines (4 levels)
+    // Grid horizontal (4 level)
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
-      const y = padTop + chartH - (chartH * i / 4);
-      ctx.strokeStyle = colGrid;
+      const y = Math.round(padTop + chartH - (chartH * i / 4)) + 0.5;
+      ctx.strokeStyle = i === 0 ? colAxis : colGrid;
       ctx.beginPath();
       ctx.moveTo(padLeft, y);
       ctx.lineTo(padLeft + chartW, y);
       ctx.stroke();
 
-      // Label sumbu Y
       if (i > 0) {
         ctx.fillStyle = colLabel;
-        ctx.font = '10px system-ui, sans-serif';
+        ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
         ctx.textAlign = 'right';
-        ctx.fillText(fmtRupiahShort(maxVal * i / 4), padLeft - 6, y + 3);
+        ctx.fillText(fmtRupiahShort(maxVal * i / 4), padLeft - 8, y + 3);
       }
     }
 
-    // Bar chart + label X
+    // Batang bar + label X
     values.forEach(function (val, idx) {
-      const x      = padLeft + barGap + idx * barStep;
-      const barH   = chartH * (val / maxVal);
-      const y      = padTop + chartH - barH;
-      const isLast = idx === values.length - 1;   // "hari ini" = batang terakhir
+      const centerX = padLeft + slotW * idx + slotW / 2;
+      const x       = centerX - barW / 2;
+      const barH    = val > 0 ? Math.max(4, chartH * (val / maxVal)) : 0;
+      const y       = padTop + chartH - barH;
+      const isLast  = idx === values.length - 1;
+      const isHover = idx === activeIndex;
 
-      // Bar
-      ctx.fillStyle  = isLast ? colToday : colBar;
-      ctx.beginPath();
-      ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
-      ctx.fill();
+      chartBarRects.push({
+        idx: idx,
+        x: padLeft + slotW * idx,
+        w: slotW,
+        barCenterX: centerX,
+        topY: val > 0 ? y : padTop + chartH - 8,
+        label: labels[idx],
+        value: val
+      });
 
-      // Label nilai di atas bar
-      if (val > 0) {
-        ctx.fillStyle  = isLast ? colToday : colValue;
-        ctx.font       = '9px system-ui, sans-serif';
-        ctx.textAlign  = 'center';
-        ctx.fillText(fmtRupiahShort(val), x + barW / 2, y - 5);
+      // Subtle track background on hover
+      if (isHover) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.beginPath();
+        ctx.roundRect(x - 6, padTop, barW + 12, chartH, 6);
+        ctx.fill();
       }
 
-      // Label sumbu X (tanggal)
-      ctx.fillStyle  = isLast ? colToday : colLabel;
-      ctx.font       = isLast ? 'bold 10px system-ui, sans-serif' : '10px system-ui, sans-serif';
-      ctx.textAlign  = 'center';
-      ctx.fillText(formatShortDate(labels[idx]), x + barW / 2, padTop + chartH + 18);
+      if (val > 0) {
+        ctx.fillStyle = isLast
+          ? (isHover ? colTodayHov : colToday)
+          : (isHover ? colBarHover : colBar);
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+        ctx.fill();
+
+        if (!isCompact || isHover || isLast) {
+          ctx.fillStyle = isLast ? '#6EE7B7' : (isHover ? '#FFFFFF' : colValue);
+          ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(fmtRupiahShort(val), centerX, y - 7);
+        }
+      } else {
+        ctx.fillStyle = colZeroTrack;
+        ctx.beginPath();
+        ctx.roundRect(x, padTop + chartH - 3, barW, 3, [2, 2, 0, 0]);
+        ctx.fill();
+      }
+
+      // Label X
+      ctx.fillStyle = isLast ? '#6EE7B7' : (isHover ? colLabelHot : colLabel);
+      ctx.font = (isLast || isHover ? '600 ' : '500 ') + '10.5px "JetBrains Mono", ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(isLast ? 'Hari ini' : formatShortDate(labels[idx]), centerX, padTop + chartH + 20);
     });
   }
 
-  // Polyfill roundRect untuk browser lama
   if (!CanvasRenderingContext2D.prototype.roundRect) {
     CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
       if (typeof r === 'number') r = [r, r, r, r];
@@ -162,13 +193,57 @@ $(function () {
     };
   }
 
+  function bindChartInteraction(canvas) {
+    const $canvas = $(canvas);
+    const $tooltip = $('#dash-chart-tooltip');
+
+    $canvas.off('.dashHover').on('mousemove.dashHover', function (e) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      let found = -1;
+      for (let i = 0; i < chartBarRects.length; i++) {
+        if (mx >= chartBarRects[i].x && mx <= chartBarRects[i].x + chartBarRects[i].w) {
+          found = i;
+          break;
+        }
+      }
+
+      if (found !== hoveredIdx) {
+        hoveredIdx = found;
+        drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || [], hoveredIdx);
+      }
+
+      if (found >= 0) {
+        const item = chartBarRects[found];
+        const dateLabel = formatShortDate(item.label);
+        $tooltip
+          .html(
+            '<div class="font-mono text-[10.5px] text-[#93938D]">' + UI.escape(dateLabel) + '</div>' +
+            '<div class="font-mono text-xs font-bold text-white mt-0.5">' + UI.escape(fmtRupiah(item.value)) + '</div>'
+          )
+          .css({
+            left: Math.max(64, Math.min(rect.width - 64, item.barCenterX)) + 'px',
+            top: Math.max(46, item.topY - 10) + 'px'
+          })
+          .removeClass('hidden');
+      } else {
+        $tooltip.addClass('hidden');
+      }
+    }).on('mouseleave.dashHover', function () {
+      if (hoveredIdx !== -1) {
+        hoveredIdx = -1;
+        drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || [], -1);
+      }
+      $tooltip.addClass('hidden');
+    });
+  }
+
   /* ── Muat data dashboard ─────────────────────────────────────────────── */
 
   function loadDashboardData() {
     const now   = new Date();
     const today = formatDate(now);
 
-    // Tanggal 6 hari lalu (7 hari termasuk hari ini)
     const d6ago = new Date(now);
     d6ago.setDate(d6ago.getDate() - 6);
     const fromDate = formatDate(d6ago);
@@ -180,7 +255,6 @@ $(function () {
     const paramsToday = { from: today, to: today };
     const params7days = { from: fromDate, to: today };
 
-    // 1. Ringkasan performa hari ini + jumlah pesanan
     const pSummary = Api.get(cfg.apiSummary, paramsToday)
       .then(function (res) {
         const summary     = (res.data && res.data.summary) || {};
@@ -197,16 +271,14 @@ $(function () {
         $('#dash-today-processing').text(Number(proc).toLocaleString('id-ID') + ' pesanan');
       });
 
-    // 2. 5 Menu terlaris hari ini
     const pBest = Api.get(cfg.apiBestSellers, Object.assign({}, paramsToday, { limit: 5 }))
       .then(function (res) {
         renderTop5((res.data && res.data.items) || []);
       });
 
-    // 3. Pendapatan 7 hari terakhir untuk chart
     const pDaily = Api.get(cfg.apiDaily, params7days)
       .then(function (res) {
-        const rows  = (res.data && res.data.daily) || [];
+        const rows = (res.data && res.data.daily) || [];
         renderChart(rows, fromDate, today);
       });
 
@@ -224,13 +296,11 @@ $(function () {
   /* ── Render Chart 7 Hari ─────────────────────────────────────────────── */
 
   function renderChart(rows, fromDate, toDate) {
-    // Buat map tanggal → pendapatan
     const map = {};
     rows.forEach(function (r) {
       map[r.date] = Number(r.total_revenue || 0);
     });
 
-    // Isi semua 7 hari (dengan 0 jika tidak ada data)
     const labels = [];
     const values = [];
     const cur    = new Date(fromDate + 'T00:00:00');
@@ -242,13 +312,14 @@ $(function () {
       cur.setDate(cur.getDate() + 1);
     }
 
-    const total7 = values.reduce(function (a, b) { return a + b; }, 0);
+    const total7  = values.reduce(function (a, b) { return a + b; }, 0);
     const hasData = values.some(function (v) { return v > 0; });
 
     $('#dash-chart-loading').addClass('hidden');
 
     if (!hasData) {
       $('#dash-chart-empty').removeClass('hidden');
+      $('#dash-chart-wrap').addClass('hidden');
       $('#dash-chart-total').addClass('hidden');
       return;
     }
@@ -261,20 +332,30 @@ $(function () {
     const canvas = document.getElementById('dash-revenue-chart');
     if (!canvas) return;
 
-    // Simpan ke global agar bisa di-redraw saat tema berubah
     window._dashChartLabels = labels;
     window._dashChartValues = values;
 
-    drawRevenueChart(canvas, labels, values);
+    drawRevenueChart(canvas, labels, values, hoveredIdx);
+    bindChartInteraction(canvas);
 
-    // Redraw saat resize
-    let resizeTimer;
-    $(window).off('resize.dashChart').on('resize.dashChart', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        drawRevenueChart(canvas, labels, values);
-      }, 120);
-    });
+    // ResizeObserver agar chart otomatis tajam saat sidebar collapse/expand atau viewport berubah
+    if (typeof ResizeObserver === 'function' && canvas.parentElement) {
+      if (chartObserver) chartObserver.disconnect();
+      chartObserver = new ResizeObserver(function () {
+        if (!$('#dash-chart-wrap').hasClass('hidden')) {
+          drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || [], hoveredIdx);
+        }
+      });
+      chartObserver.observe(canvas.parentElement);
+    } else {
+      let resizeTimer;
+      $(window).off('resize.dashChart').on('resize.dashChart', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+          drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || [], hoveredIdx);
+        }, 120);
+      });
+    }
   }
 
   /* ── Render 5 Menu Terlaris ──────────────────────────────────────────── */
@@ -295,35 +376,30 @@ $(function () {
 
     items.forEach(function (item, index) {
       const percent = Math.min(Math.round((item.total_qty / maxQty) * 100), 100);
+      const $tr = $('<tr>');
 
-      const $tr = $('<tr>').addClass('hover:bg-surface transition-colors');
-
-      // Rank
       $('<td>')
-        .addClass('py-3 text-xs font-mono font-bold text-subtle w-8')
-        .text(index + 1)
+        .addClass('font-mono text-xs font-semibold text-subtle')
+        .text(String(index + 1).padStart(2, '0'))
         .appendTo($tr);
 
-      // Menu name + bar
-      const $tdMenu = $('<td>').addClass('py-3 pr-4');
-      $('<div>').addClass('text-xs font-medium text-ink').text(item.menu_name).appendTo($tdMenu);
-      const $barWrap = $('<div>').addClass('h-1.5 w-full bg-surface rounded-full overflow-hidden mt-1.5');
+      const $tdMenu = $('<td>');
+      $('<div>').addClass('text-sm font-medium text-ink').text(item.menu_name).appendTo($tdMenu);
+      const $barWrap = $('<div>').addClass('h-1.5 w-full rounded-full overflow-hidden mt-2').css('background', 'rgba(255,255,255,0.06)');
       $('<div>')
-        .addClass('h-full bg-black rounded-full transition-all duration-500')
-        .css('width', percent + '%')
+        .addClass('h-full rounded-full transition-all duration-500')
+        .css({ width: percent + '%', background: index === 0 ? '#3B82F6' : '#2563EB' })
         .appendTo($barWrap);
       $barWrap.appendTo($tdMenu);
       $tdMenu.appendTo($tr);
 
-      // Terjual
       $('<td>')
-        .addClass('py-3 text-right text-xs font-medium text-ink tabular-nums whitespace-nowrap')
+        .addClass('text-right font-mono text-xs text-[#BCBCB6] tabular-nums whitespace-nowrap')
         .text(Number(item.total_qty).toLocaleString('id-ID') + ' porsi')
         .appendTo($tr);
 
-      // Pendapatan
       $('<td>')
-        .addClass('py-3 text-right text-xs font-bold text-ink tabular-nums whitespace-nowrap')
+        .addClass('text-right font-mono text-xs font-semibold text-ink tabular-nums whitespace-nowrap')
         .text(fmtRupiah(item.total_revenue))
         .appendTo($tr);
 
@@ -341,7 +417,6 @@ $(function () {
       $('#dash-chart-wrap, #dash-chart-empty').addClass('hidden');
     } else {
       $('#dash-bestsellers-loading').addClass('hidden');
-      // chart skeleton diatur di renderChart()
     }
   }
 
@@ -349,14 +424,13 @@ $(function () {
 
   $('#btn-dash-retry').on('click', loadDashboardData);
 
-  // Redraw chart saat tema berubah (dark ↔ light)
-  document.addEventListener('themechange', function () {
+  document.addEventListener('sidebar:toggle', function () {
     setTimeout(function () {
       const canvas = document.getElementById('dash-revenue-chart');
       if (canvas && !$('#dash-chart-wrap').hasClass('hidden')) {
-        drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || []);
+        drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || [], hoveredIdx);
       }
-    }, 250);
+    }, 240);
   });
 
   /* ── Init ────────────────────────────────────────────────────────────── */

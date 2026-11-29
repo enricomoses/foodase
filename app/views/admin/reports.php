@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /**
- * View: Laporan Penjualan Admin (FR-RPT-01..07).
- * Layout: admin.php. Data dimuat via AJAX oleh admin-reports.js.
+ * View: Laporan Penjualan Admin (FR-RPT-01..07) — Dark Editorial FooDase.
+ * Data dimuat via AJAX oleh admin-reports.js.
  */
 ?>
 <div
@@ -15,235 +15,215 @@ declare(strict_types=1);
   data-export-url="<?= e(url('api/reports/export.php')) ?>"
 >
 
-  <!-- Filter Bar & Aksi Cepat -->
-  <div class="rounded-xl border border-line bg-white p-5 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h2 class="text-base font-bold text-ink tracking-tight">Filter Periode</h2>
-        <p class="text-xs text-subtle mt-0.5">Pilih rentang tanggal transaksi yang ingin dianalisis (maks. 366 hari).</p>
-      </div>
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <h2 class="font-ui text-2xl font-bold tracking-tight text-ink">Laporan Penjualan</h2>
+      <p class="mt-1 text-sm text-subtle">Analisis pendapatan, performa menu terlaris, dan metode pembayaran per periode.</p>
+    </div>
 
-      <!-- Tombol Cepat Periode -->
-      <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="btn-quick-date h-8 px-3.5 rounded-full bg-surface text-xs font-medium text-ink hover:bg-neutral-200 transition-colors"
-          data-range="today"
-        >
+    <button
+      id="btn-export-csv"
+      type="button"
+      class="fe-btn-secondary self-start sm:self-auto"
+      title="Unduh laporan transaksi lunas dalam format CSV"
+    >
+      <?= icon('download', 'h-4 w-4') ?>
+      <span>Ekspor CSV</span>
+    </button>
+  </div>
+
+  <!-- Filter Bar -->
+  <section class="fe-admin-card p-5 space-y-4">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter periode cepat">
+        <button type="button" class="btn-quick-date fe-admin-tab" data-range="today">
           Hari Ini
         </button>
-        <button
-          type="button"
-          class="btn-quick-date h-8 px-3.5 rounded-full bg-surface text-xs font-medium text-ink hover:bg-neutral-200 transition-colors"
-          data-range="7days"
-        >
+        <button type="button" class="btn-quick-date fe-admin-tab" data-range="7days">
           7 Hari Terakhir
         </button>
-        <button
-          type="button"
-          class="btn-quick-date h-8 px-3.5 rounded-full bg-surface text-xs font-medium text-ink hover:bg-neutral-200 transition-colors"
-          data-range="month"
-        >
+        <button type="button" class="btn-quick-date fe-admin-tab is-active" data-range="month">
           Bulan Ini
         </button>
       </div>
-    </div>
 
-    <!-- Form Input Rentang Tanggal -->
-    <div class="flex flex-wrap items-end gap-3 pt-1 border-t border-line">
-      <!-- Dari Tanggal -->
-      <div class="flex flex-col gap-1">
-        <label for="report-from" class="text-xs font-medium text-subtle">Dari Tanggal</label>
-        <input
-          type="date"
-          id="report-from"
-          class="h-10 rounded-lg bg-surface border border-transparent px-3 text-sm focus:bg-white focus:border-black focus:outline-none"
-        >
+      <div class="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-end gap-3">
+        <div class="flex flex-col gap-1">
+          <label for="report-from" class="text-[11px] font-mono uppercase tracking-wider text-subtle">Dari Tanggal</label>
+          <input type="date" id="report-from" class="fe-admin-input h-10 px-3">
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="report-to" class="text-[11px] font-mono uppercase tracking-wider text-subtle">Sampai Tanggal</label>
+          <input type="date" id="report-to" class="fe-admin-input h-10 px-3">
+        </div>
+
+        <button id="btn-apply-report" type="button" class="fe-btn-primary h-10 sm:self-end">
+          Terapkan
+        </button>
       </div>
-
-      <!-- Sampai Tanggal -->
-      <div class="flex flex-col gap-1">
-        <label for="report-to" class="text-xs font-medium text-subtle">Sampai Tanggal</label>
-        <input
-          type="date"
-          id="report-to"
-          class="h-10 rounded-lg bg-surface border border-transparent px-3 text-sm focus:bg-white focus:border-black focus:outline-none"
-        >
-      </div>
-
-      <!-- Tombol Terapkan -->
-      <button
-        id="btn-apply-report"
-        type="button"
-        class="h-10 px-5 rounded-full bg-black text-white text-sm font-medium hover:bg-neutral-800 transition-colors"
-      >
-        Terapkan
-      </button>
-
-      <!-- Tombol Ekspor CSV -->
-      <button
-        id="btn-export-csv"
-        type="button"
-        class="h-10 px-4 rounded-full bg-surface text-ink text-sm font-medium hover:bg-neutral-200 transition-colors flex items-center gap-2 ml-auto"
-        title="Unduh laporan transaksi lunas dalam format CSV"
-      >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1M7 10l5 5m0 0l5-5m-5 5V3"/>
-        </svg>
-        <span>Ekspor CSV</span>
-      </button>
     </div>
-  </div>
+  </section>
 
   <!-- State Error Alert -->
-  <div id="report-error" class="hidden rounded-xl border border-danger/30 bg-danger-light p-4 text-danger text-sm flex items-center justify-between">
-    <span id="report-error-text">Gagal memuat data laporan.</span>
-    <button id="btn-report-retry" class="h-8 px-3 rounded-full bg-danger text-white text-xs font-medium hover:bg-red-700">Coba Lagi</button>
+  <div id="report-error" class="hidden fe-alert-danger p-4 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="alert">
+    <div class="flex items-center gap-2.5">
+      <?= icon('alert-circle', 'h-4 w-4 shrink-0') ?>
+      <span id="report-error-text">Gagal memuat data laporan.</span>
+    </div>
+    <button type="button" id="btn-report-retry" class="fe-btn-danger-solid fe-btn-sm self-start sm:self-auto">
+      Coba Lagi
+    </button>
   </div>
 
   <!-- 3 Kartu Ringkasan Penjualan (FR-RPT-02) -->
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <!-- Kartu 1: Total Pendapatan -->
-    <div class="rounded-xl border border-line bg-white p-5 space-y-1">
-      <p class="text-xs font-medium text-subtle uppercase tracking-wider">Total Pendapatan</p>
-      <div id="card-revenue" class="text-2xl lg:text-3xl font-bold tracking-tight text-ink tabular-nums">
-        <span class="inline-block h-8 w-32 bg-surface rounded animate-pulse"></span>
+    <div class="fe-admin-kpi">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-subtle">Total Pendapatan</p>
+        <span class="fe-admin-kpi-icon fe-admin-kpi-icon--azure">
+          <?= icon('wallet', 'h-[18px] w-[18px]') ?>
+        </span>
       </div>
-      <p class="text-xs text-subtle">Hanya dari pembayaran lunas (paid)</p>
+      <div>
+        <div id="card-revenue" class="font-ui text-2xl lg:text-3xl font-bold tracking-tight text-ink tabular-nums">
+          <span class="inline-block h-8 w-36 rounded-md fe-skeleton"></span>
+        </div>
+        <p class="mt-1 text-xs text-subtle">Hanya dari pembayaran berstatus lunas</p>
+      </div>
     </div>
 
-    <!-- Kartu 2: Jumlah Transaksi -->
-    <div class="rounded-xl border border-line bg-white p-5 space-y-1">
-      <p class="text-xs font-medium text-subtle uppercase tracking-wider">Jumlah Transaksi</p>
-      <div id="card-count" class="text-2xl lg:text-3xl font-bold tracking-tight text-ink tabular-nums">
-        <span class="inline-block h-8 w-24 bg-surface rounded animate-pulse"></span>
+    <div class="fe-admin-kpi">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-subtle">Jumlah Transaksi</p>
+        <span class="fe-admin-kpi-icon fe-admin-kpi-icon--emerald">
+          <?= icon('receipt', 'h-[18px] w-[18px]') ?>
+        </span>
       </div>
-      <p class="text-xs text-subtle">Transaksi berhasil diselesaikan</p>
+      <div>
+        <div id="card-count" class="font-ui text-2xl lg:text-3xl font-bold tracking-tight text-ink tabular-nums">
+          <span class="inline-block h-8 w-28 rounded-md fe-skeleton"></span>
+        </div>
+        <p class="mt-1 text-xs text-subtle">Transaksi berhasil diselesaikan</p>
+      </div>
     </div>
 
-    <!-- Kartu 3: Rata-rata per Transaksi -->
-    <div class="rounded-xl border border-line bg-white p-5 space-y-1">
-      <p class="text-xs font-medium text-subtle uppercase tracking-wider">Rata-rata Transaksi</p>
-      <div id="card-average" class="text-2xl lg:text-3xl font-bold tracking-tight text-ink tabular-nums">
-        <span class="inline-block h-8 w-28 bg-surface rounded animate-pulse"></span>
+    <div class="fe-admin-kpi">
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-subtle">Rata-rata Transaksi</p>
+        <span class="fe-admin-kpi-icon">
+          <?= icon('trending-up', 'h-[18px] w-[18px]') ?>
+        </span>
       </div>
-      <p class="text-xs text-subtle">Nilai rata-rata keranjang (basket size)</p>
+      <div>
+        <div id="card-average" class="font-ui text-2xl lg:text-3xl font-bold tracking-tight text-ink tabular-nums">
+          <span class="inline-block h-8 w-32 rounded-md fe-skeleton"></span>
+        </div>
+        <p class="mt-1 text-xs text-subtle">Nilai rata-rata per pesanan (basket size)</p>
+      </div>
     </div>
   </div>
 
-  <!-- Baris Grid 2 Kolom: Menu Terlaris & Pendapatan per Metode -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Grid 2 Kolom: 10 Menu Terlaris & Metode Pembayaran -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- Kolom Kiri (7 Kolom): 10 Menu Terlaris (FR-RPT-03) -->
-    <div class="lg:col-span-7 rounded-xl border border-line bg-white p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-bold text-ink tracking-tight">10 Menu Terlaris</h3>
-          <p class="text-xs text-subtle">Berdasarkan kuantitas item dalam pesanan yang sudah dibayar</p>
-        </div>
+    <!-- Kolom Kiri (7 Kolom): 10 Menu Terlaris -->
+    <section class="lg:col-span-7 fe-admin-card overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-white/[0.07]">
+        <h3 class="font-ui text-base font-bold tracking-tight text-ink">10 Menu Terlaris</h3>
+        <p class="text-xs text-subtle mt-0.5">Berdasarkan total kuantitas item pada pesanan yang sudah lunas</p>
       </div>
 
-      <!-- Loading Skeleton Menu Terlaris -->
-      <div id="bestsellers-loading" class="space-y-3 py-2">
+      <div id="bestsellers-loading" class="p-5 sm:p-6 space-y-3">
         <?php for ($i = 0; $i < 5; $i++): ?>
-          <div class="h-9 rounded-lg bg-surface animate-pulse"></div>
+          <div class="h-10 rounded-lg fe-skeleton"></div>
         <?php endfor; ?>
       </div>
 
-      <!-- State Kosong Menu Terlaris -->
-      <div id="bestsellers-empty" class="hidden p-8 text-center text-sm text-subtle">
-        Tidak ada data penjualan menu pada periode ini.
+      <div id="bestsellers-empty" class="hidden py-14 px-6 text-center">
+        <p class="text-sm font-medium text-ink">Tidak ada data penjualan menu</p>
+        <p class="text-xs text-subtle mt-1">Coba pilih rentang tanggal lain untuk melihat performa menu.</p>
       </div>
 
-      <!-- Tabel / List Menu Terlaris -->
-      <div id="bestsellers-content" class="hidden overflow-x-auto">
-        <table class="w-full text-sm">
+      <div id="bestsellers-content" class="hidden fe-admin-table-wrap">
+        <table class="fe-admin-table">
           <thead>
-            <tr class="border-b border-line text-xs text-subtle font-medium text-left">
-              <th class="pb-2 w-8">#</th>
-              <th class="pb-2">Menu</th>
-              <th class="pb-2 text-right">Terjual</th>
-              <th class="pb-2 text-right">Pendapatan</th>
+            <tr>
+              <th class="w-12">#</th>
+              <th>Menu</th>
+              <th class="text-right">Terjual</th>
+              <th class="text-right">Pendapatan</th>
             </tr>
           </thead>
-          <tbody id="bestsellers-tbody" class="divide-y divide-line"></tbody>
+          <tbody id="bestsellers-tbody"></tbody>
         </table>
       </div>
-    </div>
+    </section>
 
-    <!-- Kolom Kanan (5 Kolom): Pendapatan per Metode Pembayaran (FR-RPT-04) -->
-    <div class="lg:col-span-5 rounded-xl border border-line bg-white p-5 space-y-4 flex flex-col justify-between">
-      <div class="space-y-4">
-        <div>
-          <h3 class="text-base font-bold text-ink tracking-tight">Metode Pembayaran</h3>
-          <p class="text-xs text-subtle">Perbandingan kontribusi Tunai vs QRIS</p>
-        </div>
-
-        <!-- Loading Skeleton Metode -->
-        <div id="methods-loading" class="space-y-3 py-2">
-          <div class="h-16 rounded-xl bg-surface animate-pulse"></div>
-          <div class="h-16 rounded-xl bg-surface animate-pulse"></div>
-        </div>
-
-        <!-- State Kosong Metode -->
-        <div id="methods-empty" class="hidden p-8 text-center text-sm text-subtle">
-          Belum ada transaksi pada periode ini.
-        </div>
-
-        <!-- Konten Metode Pembayaran -->
-        <div id="methods-content" class="hidden space-y-3"></div>
+    <!-- Kolom Kanan (5 Kolom): Metode Pembayaran -->
+    <section class="lg:col-span-5 fe-admin-card p-5 sm:p-6 space-y-5">
+      <div>
+        <h3 class="font-ui text-base font-bold tracking-tight text-ink">Metode Pembayaran</h3>
+        <p class="text-xs text-subtle mt-0.5">Kontribusi pendapatan Tunai dibandingkan QRIS</p>
       </div>
 
-      <!-- Ringkasan Info Tambahan -->
-      <div class="pt-4 border-t border-line text-xs text-subtle space-y-1">
-        <p>• Transaksi yang dibatalkan / void tidak dihitung dalam pendapatan.</p>
-        <p>• Data dihitung secara real-time dari database.</p>
+      <div id="methods-loading" class="space-y-3">
+        <div class="h-20 rounded-xl fe-skeleton"></div>
+        <div class="h-20 rounded-xl fe-skeleton"></div>
       </div>
-    </div>
+
+      <div id="methods-empty" class="hidden py-10 text-center text-sm text-subtle border border-dashed border-white/[0.08] rounded-xl bg-[#151512]">
+        Belum ada transaksi pada periode ini.
+      </div>
+
+      <div id="methods-content" class="hidden space-y-3"></div>
+
+      <div class="pt-4 border-t border-white/[0.07] flex items-start gap-2.5 text-xs text-subtle leading-relaxed">
+        <?= icon('info', 'h-4 w-4 text-[#93C5FD] shrink-0 mt-0.5') ?>
+        <p>Transaksi yang dibatalkan atau di-void dikecualikan secara otomatis dari perhitungan pendapatan.</p>
+      </div>
+    </section>
 
   </div>
 
   <!-- Bagian Bawah: Tabel Pendapatan Harian (FR-RPT-05) -->
-  <div class="rounded-xl border border-line bg-white p-5 space-y-4">
-    <div class="flex items-center justify-between">
-      <div>
-        <h3 class="text-base font-bold text-ink tracking-tight">Rincian Pendapatan Harian</h3>
-        <p class="text-xs text-subtle">Perkembangan transaksi dan pendapatan per tanggal transaksi</p>
-      </div>
+  <section class="fe-admin-card overflow-hidden">
+    <div class="px-5 sm:px-6 py-4 border-b border-white/[0.07]">
+      <h3 class="font-ui text-base font-bold tracking-tight text-ink">Rincian Pendapatan Harian</h3>
+      <p class="text-xs text-subtle mt-0.5">Rekap jumlah transaksi dan total pendapatan per hari</p>
     </div>
 
-    <!-- Loading Skeleton Harian -->
-    <div id="daily-loading" class="space-y-3 py-2">
+    <div id="daily-loading" class="p-5 sm:p-6 space-y-3">
       <?php for ($i = 0; $i < 4; $i++): ?>
-        <div class="h-9 rounded-lg bg-surface animate-pulse"></div>
+        <div class="h-10 rounded-lg fe-skeleton"></div>
       <?php endfor; ?>
     </div>
 
-    <!-- State Kosong Harian -->
-    <div id="daily-empty" class="hidden p-8 text-center text-sm text-subtle">
-      Tidak ada transaksi pada periode tanggal ini.
+    <div id="daily-empty" class="hidden py-14 px-6 text-center">
+      <p class="text-sm font-medium text-ink">Tidak ada transaksi pada periode ini</p>
+      <p class="text-xs text-subtle mt-1">Ubah filter tanggal untuk melihat rincian harian lainnya.</p>
     </div>
 
-    <!-- Tabel Harian -->
-    <div id="daily-table-wrap" class="hidden overflow-x-auto">
-      <table class="w-full text-sm">
+    <div id="daily-table-wrap" class="hidden fe-admin-table-wrap">
+      <table class="fe-admin-table">
         <thead>
-          <tr class="border-b border-line bg-surface text-xs text-subtle font-medium">
-            <th class="h-10 px-4 text-left">Tanggal</th>
-            <th class="h-10 px-4 text-right">Jumlah Transaksi</th>
-            <th class="h-10 px-4 text-right">Total Pendapatan</th>
+          <tr>
+            <th>Tanggal</th>
+            <th class="text-right">Jumlah Transaksi</th>
+            <th class="text-right">Total Pendapatan</th>
           </tr>
         </thead>
         <tbody id="daily-tbody"></tbody>
-        <tfoot id="daily-tfoot" class="border-t-2 border-line bg-surface font-bold">
+        <tfoot id="daily-tfoot">
           <tr>
-            <td class="h-11 px-4 text-xs font-medium text-subtle">Total Keseluruhan</td>
-            <td id="daily-foot-count" class="h-11 px-4 text-right tabular-nums text-ink">0</td>
-            <td id="daily-foot-total" class="h-11 px-4 text-right tabular-nums text-ink">Rp 0</td>
+            <td class="px-[18px] py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-subtle">Total Keseluruhan</td>
+            <td id="daily-foot-count" class="px-[18px] py-3.5 text-right font-mono text-xs font-bold tabular-nums text-ink">0</td>
+            <td id="daily-foot-total" class="px-[18px] py-3.5 text-right font-mono text-sm font-bold tabular-nums text-[#93C5FD]">Rp 0</td>
           </tr>
         </tfoot>
       </table>
     </div>
-  </div>
+  </section>
 
 </div>
