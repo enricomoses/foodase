@@ -77,7 +77,12 @@ require APP_PATH . '/views/partials/navbar.php';
       <div class="lp-ctas" data-rv>
         <a href="<?= e(url('menu')) ?>" class="lp-btn lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
           <span data-i18n="lp_tour_cta"><?= e(__('lp_tour_cta')) ?></span>
-          <span class="lp-arrow" aria-hidden="true">&rarr;</span>
+          <span class="lp-arrow" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M5 12h14"></path>
+              <path d="m13 5 7 7-7 7"></path>
+            </svg>
+          </span>
         </a>
         <a href="#lp-steps" class="lp-btn lg ghost focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2" id="btn-hero-service" data-i18n="lp_service_cta">
           <?= e(__('lp_service_cta')) ?>
@@ -109,7 +114,12 @@ require APP_PATH . '/views/partials/navbar.php';
       <div class="flex items-center gap-4">
         <a href="<?= e(url('menu')) ?>" class="lp-btn sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
           <span data-i18n="lp_nav_catalog"><?= e(__('lp_nav_catalog')) ?></span>
-          <span class="lp-arrow" aria-hidden="true">&rarr;</span>
+          <span class="lp-arrow" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M5 12h14"></path>
+              <path d="m13 5 7 7-7 7"></path>
+            </svg>
+          </span>
         </a>
         <div class="lp-progress" id="lp-mprog" title="Progres scroll menu">
           <i id="lp-mprog-bar"></i>
@@ -154,7 +164,12 @@ require APP_PATH . '/views/partials/navbar.php';
       <div class="mt-8">
         <a href="<?= e(url('menu')) ?>" class="lp-btn sm lp-nav-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
           <span data-i18n="lp_tour_cta"><?= e(__('lp_tour_cta')) ?></span>
-          <span class="lp-arrow" aria-hidden="true">&rarr;</span>
+          <span class="lp-arrow" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M5 12h14"></path>
+              <path d="m13 5 7 7-7 7"></path>
+            </svg>
+          </span>
         </a>
       </div>
     </div>
@@ -236,7 +251,12 @@ require APP_PATH . '/views/partials/navbar.php';
         <div class="mt-8">
           <a href="<?= e(url('menu')) ?>" class="lp-btn-outlet-pill">
             <span data-i18n="cart_btn_explore"><?= e(__('cart_btn_explore')) ?></span>
-            <span class="lp-arrow" aria-hidden="true">&rarr;</span>
+            <span class="lp-arrow" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M5 12h14"></path>
+              <path d="m13 5 7 7-7 7"></path>
+            </svg>
+          </span>
           </a>
         </div>
       </div>

@@ -603,8 +603,15 @@
     outline-offset: 3px;
 }
 .lp-btn-outlet-pill .lp-arrow {
-    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
     transition: transform 0.2s ease;
+}
+.lp-btn-outlet-pill .lp-arrow svg {
+    display: block;
 }
 .lp-btn-outlet-pill:hover .lp-arrow {
     transform: translate3d(4px, 0, 0);
