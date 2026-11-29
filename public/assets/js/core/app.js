@@ -6,6 +6,7 @@
   'use strict';
 
   var THEME_KEY = 'foodease_theme';
+  var ADMIN_THEME_KEY = 'foodease_admin_theme';
   var SIDEBAR_KEY = 'foodease_sidebar_collapsed';
 
   var csrfToken = $('meta[name="csrf-token"]').attr('content');
@@ -69,6 +70,35 @@
       $('.btn-theme-toggle .icon-moon').toggleClass('hidden', dark);
       $('.btn-theme-toggle .icon-sun').toggleClass('hidden', !dark);
       $('.btn-theme-toggle').attr('title', dark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap');
+    }
+  };
+
+  // Pengelola Tema Khusus Portal Admin & Staf (data-admin-theme="dark" | "light")
+  window.AdminTheme = {
+    get: function () {
+      return document.documentElement.getAttribute('data-admin-theme') === 'light' ? 'light' : 'dark';
+    },
+    isLight: function () {
+      return this.get() === 'light';
+    },
+    set: function (theme) {
+      var next = theme === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-admin-theme', next);
+      try {
+        localStorage.setItem(ADMIN_THEME_KEY, next);
+      } catch (e) {}
+      this.syncControls();
+      document.dispatchEvent(new CustomEvent('adminthemechange', { detail: { theme: next } }));
+      return next;
+    },
+    toggle: function () {
+      return this.set(this.isLight() ? 'dark' : 'light');
+    },
+    syncControls: function () {
+      var light = this.isLight();
+      $('.btn-admin-theme-toggle')
+        .attr('aria-pressed', light ? 'true' : 'false')
+        .attr('title', light ? 'Beralih ke Mode Gelap' : 'Beralih ke Mode Terang');
     }
   };
 
@@ -220,11 +250,17 @@
 
   $(function () {
     window.Theme.updateIcons();
+    window.AdminTheme.syncControls();
     initAdminSidebar();
 
     $(document).on('click', '.btn-theme-toggle', function (e) {
       e.preventDefault();
       window.Theme.toggle();
+    });
+
+    $(document).on('click', '.btn-admin-theme-toggle', function (e) {
+      e.preventDefault();
+      window.AdminTheme.toggle();
     });
 
     // Tampilkan flash toast dari sesi PHP jika tersedia

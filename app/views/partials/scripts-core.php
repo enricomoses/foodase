@@ -11,6 +11,8 @@ $coreScripts = [
     'js/core/i18n.js',
     'js/core/icons.js',
     'js/core/ui.js',
+    'js/core/dropdown.js',
+    'js/core/datepicker.js',
     'js/core/format.js',
 ];
 
