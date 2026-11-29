@@ -10,10 +10,17 @@ use App\Core\Config;
  */
 
 $appName        = (string) Config::get('app.name', 'FooDase');
-$heroPanel      = PUBLIC_PATH . '/assets/img/hero/panel-1.jpg';
-$heroVer        = is_file($heroPanel) ? (string) filemtime($heroPanel) : '1';
 $placeholderImg = asset('img/placeholder-menu.svg');
 $signatureItems = is_array($signatureItems ?? null) ? $signatureItems : [];
+
+/** URL aset hero ber-versi (cache-busting berbasis filemtime). */
+$heroAsset = static function (string $file): string {
+    $path = PUBLIC_PATH . '/assets/img/hero/' . $file;
+    $ver  = is_file($path) ? (string) filemtime($path) : '1';
+    return asset('img/hero/' . $file) . '?v=' . $ver;
+};
+$hasWebp = is_file(PUBLIC_PATH . '/assets/img/hero/panel-1.webp')
+    && is_file(PUBLIC_PATH . '/assets/img/hero/f.webp');
 ?>
 
 <!-- ============================================================
@@ -21,19 +28,27 @@ $signatureItems = is_array($signatureItems ?? null) ? $signatureItems : [];
      ============================================================ -->
 <div id="cafe-stage" aria-hidden="true" role="presentation">
   <div class="cafe-kb-layer cafe-kb-a">
-    <img class="cafe-kb-img" src="<?= e(asset('img/hero/panel-1.jpg')) ?>?v=<?= e($heroVer) ?>"
-         alt="" loading="eager" decoding="async">
+    <picture>
+      <?php if ($hasWebp): ?>
+      <source type="image/webp" srcset="<?= e($heroAsset('panel-1.webp')) ?>">
+      <?php endif; ?>
+      <img class="cafe-kb-img" src="<?= e($heroAsset('panel-1.jpg')) ?>"
+           width="1376" height="768" alt="" loading="eager" fetchpriority="high" decoding="async">
+    </picture>
   </div>
   <div class="cafe-kb-layer cafe-kb-b">
-    <img class="cafe-kb-img" src="<?= e(asset('img/hero/f.jpg')) ?>"
-         alt="" loading="eager" decoding="async">
+    <picture>
+      <?php if ($hasWebp): ?>
+      <source type="image/webp" srcset="<?= e($heroAsset('f.webp')) ?>">
+      <?php endif; ?>
+      <img class="cafe-kb-img" src="<?= e($heroAsset('f.jpg')) ?>"
+           width="1024" height="1024" alt="" loading="eager" fetchpriority="low" decoding="async">
+    </picture>
   </div>
 
   <div class="cafe-scrim-left"></div>
   <div class="cafe-vignette"></div>
-  <div class="cafe-warm-tone"></div>
 </div>
-<div class="shade"></div>
 
 <!-- ============================================================
      1. NAVIGATION BAR
@@ -48,11 +63,6 @@ require APP_PATH . '/views/partials/navbar.php';
      ============================================================ -->
 <section class="lp-hero" id="landing-hero">
   <div class="lp-wrap lp-hero-in" id="lp-hero-in">
-    <span class="lp-live" data-rv>
-      <i aria-hidden="true"></i>
-      <span data-i18n="lp_badge"><?= e(__('lp_badge')) ?></span>
-    </span>
-
     <h1 class="lp-title" id="lp-title">
       <span class="ln"><span data-i18n="lp_title_1"><?= e(__('lp_title_1')) ?></span></span>
       <span class="ln"><span><em data-i18n="lp_title_2"><?= e(__('lp_title_2')) ?></em></span></span>
@@ -77,7 +87,7 @@ require APP_PATH . '/views/partials/navbar.php';
   </div>
 </section>
 
-<!-- Persistent interaction hint -->
+<!-- Scroll hint: hanya tampil saat berada di hero (disembunyikan oleh home.js begitu user scroll) -->
 <div class="cafe-hint" id="cafe-hint" role="note">
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
     <rect x="7" y="2" width="10" height="20" rx="5"></rect>
@@ -113,7 +123,7 @@ require APP_PATH . '/views/partials/navbar.php';
         <a href="<?= e($sig['href']) ?>" class="lp-card <?= !empty($sig['red']) ? 'card-red ' : '' ?>group text-left">
           <div class="lp-card-ph">
             <span class="lp-rank"><?= e($sig['rank']) ?></span>
-            <img src="<?= e($sig['image'] ?: $placeholderImg) ?>" alt="<?= e($sig['name']) ?>" loading="lazy" onerror="this.src='<?= e($placeholderImg) ?>'">
+            <img src="<?= e($sig['image'] ?: $placeholderImg) ?>" alt="<?= e($sig['name']) ?>" width="240" height="240" loading="lazy" decoding="async" onerror="this.src='<?= e($placeholderImg) ?>'">
           </div>
           <div class="lp-card-body">
             <small><?= e($sig['cat']) ?></small>
