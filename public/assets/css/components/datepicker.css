@@ -2,8 +2,6 @@
    COMPONENTS / DATEPICKER — Reusable Custom Calendar DatePicker (.fe-dp)
    ========================================================================== */
 
-========================================================================== */
-
 .fe-dp {
     position: relative;
     display: inline-block;
@@ -25,6 +23,7 @@
 }
 
 .fe-dp-trigger {
+    position: relative;
     width: 100%;
     height: 40px;
     padding: 0 38px 0 14px;
