@@ -86,20 +86,28 @@ declare(strict_types=1);
       </div>
 
       <div class="sm:col-span-3">
-        <select id="select-type" class="fe-admin-input h-10 w-full px-3.5 cursor-pointer">
-          <option value="">Semua Tipe</option>
-          <option value="dine_in">Makan di tempat</option>
-          <option value="takeaway">Bawa pulang</option>
-        </select>
+        <?= \App\Core\View::partial('dropdown', [
+            'id'         => 'select-type',
+            'class'      => 'w-full',
+            'size'       => 'md',
+            'searchable' => false,
+            'options'    => [
+                ''         => 'Semua Tipe',
+                'dine_in'  => 'Makan di tempat',
+                'takeaway' => 'Bawa pulang',
+            ],
+        ]) ?>
       </div>
 
       <div class="sm:col-span-4 flex items-center gap-2">
-        <input
-          type="date"
-          id="input-date"
-          value="<?= date('Y-m-d') ?>"
-          class="fe-admin-input h-10 flex-1 px-3 cursor-pointer"
-        >
+        <?= \App\Core\View::partial('datepicker', [
+            'id'          => 'input-date',
+            'value'       => date('Y-m-d'),
+            'placeholder' => 'Semua tanggal',
+            'class'       => 'flex-1',
+            'size'        => 'md',
+            'clearable'   => true,
+        ]) ?>
         <button
           type="button"
           id="btn-clear-date"

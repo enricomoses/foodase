@@ -21,47 +21,55 @@ $isAdmin = ($role ?? '') === 'admin';
     <!-- Filter: Tanggal Dari -->
     <div class="flex flex-col gap-1">
       <label for="filter-date-from" class="text-xs font-medium text-subtle">Dari</label>
-      <input
-        type="date"
-        id="filter-date-from"
-        class="h-10 rounded-lg bg-surface border border-transparent px-3 text-sm focus:bg-white focus:border-black focus:outline-none"
-      >
+      <?= \App\Core\View::partial('datepicker', [
+          'id'        => 'filter-date-from',
+          'class'     => 'min-w-[164px]',
+          'size'      => 'md',
+          'clearable' => true,
+      ]) ?>
     </div>
 
     <!-- Filter: Tanggal Sampai -->
     <div class="flex flex-col gap-1">
       <label for="filter-date-to" class="text-xs font-medium text-subtle">Sampai</label>
-      <input
-        type="date"
-        id="filter-date-to"
-        class="h-10 rounded-lg bg-surface border border-transparent px-3 text-sm focus:bg-white focus:border-black focus:outline-none"
-      >
+      <?= \App\Core\View::partial('datepicker', [
+          'id'        => 'filter-date-to',
+          'class'     => 'min-w-[164px]',
+          'size'      => 'md',
+          'clearable' => true,
+      ]) ?>
     </div>
 
     <!-- Filter: Metode -->
     <div class="flex flex-col gap-1">
       <label for="filter-method" class="text-xs font-medium text-subtle">Metode</label>
-      <select
-        id="filter-method"
-        class="h-10 rounded-lg bg-surface border border-transparent px-3 text-sm focus:bg-white focus:border-black focus:outline-none"
-      >
-        <option value="">Semua</option>
-        <option value="cash">Tunai</option>
-        <option value="qris">QRIS</option>
-      </select>
+      <?= \App\Core\View::partial('dropdown', [
+          'id'         => 'filter-method',
+          'class'      => 'min-w-[130px]',
+          'size'       => 'md',
+          'searchable' => false,
+          'options'    => [
+              ''     => 'Semua',
+              'cash' => 'Tunai',
+              'qris' => 'QRIS',
+          ],
+      ]) ?>
     </div>
 
     <!-- Filter: Status -->
     <div class="flex flex-col gap-1">
       <label for="filter-status" class="text-xs font-medium text-subtle">Status</label>
-      <select
-        id="filter-status"
-        class="h-10 rounded-lg bg-surface border border-transparent px-3 text-sm focus:bg-white focus:border-black focus:outline-none"
-      >
-        <option value="">Semua</option>
-        <option value="paid">Lunas</option>
-        <option value="void">Dibatalkan</option>
-      </select>
+      <?= \App\Core\View::partial('dropdown', [
+          'id'         => 'filter-status',
+          'class'      => 'min-w-[140px]',
+          'size'       => 'md',
+          'searchable' => false,
+          'options'    => [
+              ''     => 'Semua',
+              'paid' => 'Lunas',
+              'void' => 'Dibatalkan',
+          ],
+      ]) ?>
     </div>
 
     <!-- Filter: Pencarian -->

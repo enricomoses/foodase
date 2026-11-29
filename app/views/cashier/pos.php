@@ -178,16 +178,22 @@ declare(strict_types=1);
             <label for="pos-table-number" class="block text-xs font-medium text-subtle mb-1.5">
               Nomor Meja <span class="text-danger">*</span>
             </label>
-            <select
-              id="pos-table-number"
-              name="table_number"
-              class="h-10 w-full rounded-lg bg-surface px-3 border border-transparent focus:bg-white focus:border-ink focus:outline-none text-sm text-ink transition-colors appearance-none cursor-pointer"
-            >
-              <option value="" disabled selected>Pilih nomor meja anda</option>
-              <?php for ($t = 1; $t <= 30; $t++): ?>
-                <option value="<?= $t ?>">Meja <?= $t ?></option>
-              <?php endfor; ?>
-            </select>
+            <?php
+              $posTableOptions = [];
+              for ($t = 1; $t <= 30; $t++) {
+                  $posTableOptions[(string) $t] = 'Meja ' . $t;
+              }
+              echo \App\Core\View::partial('dropdown', [
+                  'id'                => 'pos-table-number',
+                  'name'              => 'table_number',
+                  'class'             => 'w-full',
+                  'size'              => 'md',
+                  'placeholder'       => 'Pilih nomor meja anda',
+                  'searchable'        => true,
+                  'searchPlaceholder' => 'Cari nomor meja...',
+                  'options'           => $posTableOptions,
+              ]);
+            ?>
             <p id="pos-error-table" class="hidden text-xs text-danger mt-1"></p>
           </div>
 
