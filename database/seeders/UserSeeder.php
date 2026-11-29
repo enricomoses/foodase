@@ -4,12 +4,18 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use PDO;
+use RuntimeException;
 
 /**
  * Seeder akun pengguna default (admin dan kasir).
+ *
+ * Password dibaca dari environment variable (.env) agar tidak ada kredensial
+ * yang tersimpan secara hardcoded di source code / repository publik.
  */
 final class UserSeeder
 {
+    private const MIN_PASSWORD_LENGTH = 8;
+
     /**
      * Jalankan seeder akun pengguna secara idempotent.
      *
@@ -17,9 +23,12 @@ final class UserSeeder
      */
     public static function run(PDO $pdo): int
     {
+        $adminPassword   = self::requireEnvPassword('SEED_ADMIN_PASSWORD');
+        $cashierPassword = self::requireEnvPassword('SEED_CASHIER_PASSWORD');
+
         $users = [
-            ['Administrator', 'admin',  'admin12345', 'admin',   1],
-            ['Kasir Satu',    'kasir1', 'kasir12345', 'cashier', 1],
+            ['Administrator', 'admin',  $adminPassword,   'admin',   1],
+            ['Kasir Satu',    'kasir1', $cashierPassword, 'cashier', 1],
         ];
 
         // INSERT IGNORE agar menjalankan ulang --seed tidak menimpa password custom yang sudah diubah
@@ -41,5 +50,27 @@ final class UserSeeder
         }
 
         return $count;
+    }
+
+    /**
+     * Ambil password dari environment variable dengan validasi fail-fast.
+     */
+    private static function requireEnvPassword(string $envKey): string
+    {
+        $value = trim((string) env($envKey, ''));
+        if ($value === '') {
+            throw new RuntimeException(
+                "Environment variable {$envKey} belum diatur. "
+                . "Tambahkan {$envKey} di file .env sebelum menjalankan seeder."
+            );
+        }
+
+        if (strlen($value) < self::MIN_PASSWORD_LENGTH) {
+            throw new RuntimeException(
+                "Environment variable {$envKey} minimal harus " . self::MIN_PASSWORD_LENGTH . " karakter."
+            );
+        }
+
+        return $value;
     }
 }
