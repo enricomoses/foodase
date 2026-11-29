@@ -13,6 +13,19 @@ final class ValidationException extends AppException
      */
     public function __construct(string $message = 'Data tidak valid.', array $errors = [])
     {
+        if (
+            in_array($message, ['Data tidak valid.', 'Validasi gagal.', ''], true)
+            && !empty($errors)
+        ) {
+            $first = reset($errors);
+            if (is_array($first)) {
+                $first = reset($first);
+            }
+            if (is_string($first) && $first !== '') {
+                $message = $first;
+            }
+        }
+
         parent::__construct($message, 422, $errors);
     }
 }

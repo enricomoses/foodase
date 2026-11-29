@@ -17,32 +17,39 @@
   }
 
   // Handler error AJAX global
-  $(document).ajaxError(function (event, jqXHR) {
-    var status = jqXHR.status;
+  $(document).ajaxError(function (event, jqXHR, settings, thrownError) {
+    var status = jqXHR.status || 0;
+    var fallback = (window.Api && typeof window.Api.defaultMessageForStatus === 'function')
+      ? window.Api.defaultMessageForStatus(status, thrownError)
+      : 'Terjadi kesalahan saat memproses permintaan.';
     var message = (jqXHR.responseJSON && jqXHR.responseJSON.message)
       ? jqXHR.responseJSON.message
-      : 'Terjadi kesalahan pada server.';
+      : fallback;
 
     if (status === 401) {
-      if (!window.location.pathname.endsWith('login.php')) {
+      var path = window.location.pathname || '';
+      if (!path.endsWith('login.php')) {
         if (window.UI && typeof window.UI.toast === 'function') {
-          window.UI.toast('error', 'Sesi berakhir. Mengalihkan ke login...');
+          window.UI.toast('error', message || 'Sesi berakhir. Mengalihkan ke login...');
         }
         setTimeout(function () {
           var baseUrl = window.Api ? window.Api.baseUrl() : '/';
-          window.location.href = baseUrl + 'login.php';
+          var loginPath = (path.indexOf('/admin') !== -1 || path.indexOf('/cashier') !== -1)
+            ? 'admin/login.php'
+            : 'login.php';
+          window.location.href = baseUrl + loginPath;
         }, 1200);
       }
       return;
     }
 
     if (status === 403 && window.UI && typeof window.UI.toast === 'function') {
-      window.UI.toast('error', message || 'Akses ditolak.');
+      window.UI.toast('error', message);
       return;
     }
 
     if (status >= 500 && window.UI && typeof window.UI.toast === 'function') {
-      window.UI.toast('error', message || 'Terjadi kesalahan sistem (500).');
+      window.UI.toast('error', message);
     }
   });
 

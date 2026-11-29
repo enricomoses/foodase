@@ -60,21 +60,41 @@ ini_set('display_errors', Config::get('app.debug') ? '1' : '0');
 ini_set('log_errors', '1');
 ini_set('error_log', STORAGE_PATH . '/logs/app.log');
 
-// Global exception handler: detail ke log, klien menerima pesan generik / JSON 500
+// Global exception handler: detail ke log, klien menerima pesan yang sesuai dengan kondisi error
 set_exception_handler(static function (Throwable $e): void {
-    log_error($e);
-
-    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $uri   = $_SERVER['REQUEST_URI'] ?? '';
     $isApi = str_contains($uri, '/api/') || (isset($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'));
 
-    if ($isApi) {
-        \App\Core\Response::error('Terjadi kesalahan pada server.', 500);
-    } else {
-        http_response_code(500);
-        echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>500 - Kesalahan Server</title></head>';
+    if ($e instanceof \App\Core\Exceptions\AppException) {
+        if ($isApi) {
+            \App\Core\Response::error($e->getMessage(), $e->statusCode(), $e->errors());
+        }
+        http_response_code($e->statusCode());
+        echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' . $e->statusCode() . ' - Kesalahan</title></head>';
         echo '<body style="font-family:sans-serif;background:#fafaf9;color:#1c1917;padding:2rem;">';
-        echo '<h1 style="font-size:1.5rem;font-weight:600;margin-bottom:0.5rem;">500 — Terjadi Kesalahan</h1>';
-        echo '<p style="color:#78716c;">Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.</p>';
+        echo '<h1 style="font-size:1.5rem;font-weight:600;margin-bottom:0.5rem;">' . $e->statusCode() . ' — Terjadi Kesalahan</h1>';
+        echo '<p style="color:#78716c;">' . e($e->getMessage()) . '</p>';
+        echo '</body></html>';
+        exit;
+    }
+
+    log_error($e);
+
+    $status  = 500;
+    $message = 'Terjadi kesalahan internal pada server. Silakan coba beberapa saat lagi.';
+
+    if ($e instanceof \PDOException) {
+        [$status, $message] = \App\Core\BaseController::mapPdoException($e);
+    }
+
+    if ($isApi) {
+        \App\Core\Response::error($message, $status);
+    } else {
+        http_response_code($status);
+        echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>' . $status . ' - Kesalahan Server</title></head>';
+        echo '<body style="font-family:sans-serif;background:#fafaf9;color:#1c1917;padding:2rem;">';
+        echo '<h1 style="font-size:1.5rem;font-weight:600;margin-bottom:0.5rem;">' . $status . ' — Terjadi Kesalahan</h1>';
+        echo '<p style="color:#78716c;">' . e($message) . '</p>';
         echo '</body></html>';
         exit;
     }

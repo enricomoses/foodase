@@ -11,7 +11,7 @@ final class Response
     /**
      * Kirim respons sukses berupa JSON dan hentikan eksekusi.
      */
-    public static function json(mixed $data = null, string $message = '', int $status = 200): never
+    public static function json(mixed $data = null, string $message = '', int $status = 200): void
     {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
@@ -31,7 +31,7 @@ final class Response
      *
      * @param array<string, string|string[]> $errors
      */
-    public static function error(string $message, int $status = 400, array $errors = []): never
+    public static function error(string $message, int $status = 400, array $errors = []): void
     {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
@@ -53,7 +53,7 @@ final class Response
      * @param iterable<int, array<int, mixed>> $rows
      * @param array<int, array<int, mixed>>  $footerRows
      */
-    public static function csv(string $filename, array $headers, iterable $rows, array $footerRows = []): never
+    public static function csv(string $filename, array $headers, iterable $rows, array $footerRows = []): void
     {
         $safeFilename = preg_replace('/[^a-zA-Z0-9._-]/', '_', $filename) ?: 'export.csv';
 
@@ -85,7 +85,7 @@ final class Response
     /**
      * Lakukan redirect ke path atau URL tertentu dan hentikan eksekusi.
      */
-    public static function redirect(string $path): never
+    public static function redirect(string $path): void
     {
         $target = (str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))
             ? $path

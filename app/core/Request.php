@@ -37,7 +37,7 @@ final class Request
         $methods = array_map('strtoupper', is_array($allowed) ? $allowed : [$allowed]);
         if (!in_array(self::method(), $methods, true)) {
             header('Allow: ' . implode(', ', $methods));
-            Response::error('Method not allowed.', 405);
+            Response::error('Metode permintaan tidak diizinkan.', 405);
         }
     }
 

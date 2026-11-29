@@ -11,15 +11,22 @@ use Throwable;
  */
 class AppException extends RuntimeException
 {
+    private int $statusCode;
+
+    /** @var array<string, string|string[]> */
+    private array $errors;
+
     /**
      * @param array<string, string|string[]> $errors
      */
     public function __construct(
         string $message,
-        private readonly int $statusCode = 400,
-        private readonly array $errors = [],
+        int $statusCode = 400,
+        array $errors = [],
         ?Throwable $previous = null
     ) {
+        $this->statusCode = $statusCode;
+        $this->errors     = $errors;
         parent::__construct($message, $statusCode, $previous);
     }
 

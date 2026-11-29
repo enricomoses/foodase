@@ -31,19 +31,63 @@ window.Api = (function ($) {
     };
   }
 
-  function normalizeError(jqXHR) {
-    var message = 'Gagal terhubung ke server.';
-    var errors = [];
+  function defaultMessageForStatus(status, textStatus) {
+    if (textStatus === 'timeout') {
+      return 'Permintaan melebihi batas waktu. Periksa koneksi Anda dan coba lagi.';
+    }
+    if (textStatus === 'abort') {
+      return 'Permintaan dibatalkan.';
+    }
+    if (textStatus === 'parsererror') {
+      return 'Format respons dari server tidak valid.';
+    }
 
-    if (jqXHR.responseJSON) {
+    switch (status) {
+      case 0:
+        return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+      case 400:
+        return 'Permintaan tidak valid. Periksa kembali data yang dikirim.';
+      case 401:
+        return 'Sesi Anda telah berakhir. Silakan masuk kembali.';
+      case 403:
+        return 'Anda tidak memiliki izin untuk melakukan tindakan ini.';
+      case 404:
+        return 'Data atau halaman yang diminta tidak ditemukan.';
+      case 405:
+        return 'Metode permintaan tidak diizinkan.';
+      case 409:
+        return 'Terjadi konflik data. Silakan muat ulang dan coba lagi.';
+      case 413:
+        return 'Ukuran file atau data yang dikirim terlalu besar.';
+      case 422:
+        return 'Data yang dimasukkan tidak valid. Periksa kembali isian Anda.';
+      case 429:
+        return 'Terlalu banyak permintaan. Silakan tunggu beberapa saat.';
+      case 502:
+      case 504:
+        return 'Server sementara tidak dapat dijangkau. Silakan coba lagi.';
+      case 503:
+        return 'Layanan sedang tidak tersedia. Silakan coba beberapa saat lagi.';
+      default:
+        if (status >= 500) {
+          return 'Terjadi kesalahan internal pada server. Silakan coba beberapa saat lagi.';
+        }
+        return 'Terjadi kesalahan saat memproses permintaan.';
+    }
+  }
+
+  function normalizeError(jqXHR, textStatus) {
+    var status = jqXHR ? (jqXHR.status || 0) : 0;
+    var message = defaultMessageForStatus(status, textStatus);
+    var errors = {};
+
+    if (jqXHR && jqXHR.responseJSON) {
       if (jqXHR.responseJSON.message) {
         message = jqXHR.responseJSON.message;
       }
       if (jqXHR.responseJSON.errors) {
         errors = jqXHR.responseJSON.errors;
       }
-    } else if (jqXHR.statusText && jqXHR.statusText !== 'error') {
-      message = jqXHR.statusText;
     }
 
     return {
@@ -51,7 +95,7 @@ window.Api = (function ($) {
       message: message,
       data: null,
       errors: errors,
-      status: jqXHR.status
+      status: status
     };
   }
 
@@ -67,6 +111,7 @@ window.Api = (function ($) {
     baseUrl: getBaseUrl,
     csrfToken: getCsrfToken,
     resolveUrl: resolveUrl,
+    defaultMessageForStatus: defaultMessageForStatus,
 
     get: function (url, params) {
       return new Promise(function (resolve, reject) {
@@ -77,7 +122,7 @@ window.Api = (function ($) {
           dataType: 'json'
         })
           .done(function (res) { resolve(normalizeResponse(res)); })
-          .fail(function (jqXHR) { reject(normalizeError(jqXHR)); });
+          .fail(function (jqXHR, textStatus) { reject(normalizeError(jqXHR, textStatus)); });
       });
     },
 
@@ -92,7 +137,7 @@ window.Api = (function ($) {
           dataType: 'json'
         })
           .done(function (res) { resolve(normalizeResponse(res)); })
-          .fail(function (jqXHR) { reject(normalizeError(jqXHR)); });
+          .fail(function (jqXHR, textStatus) { reject(normalizeError(jqXHR, textStatus)); });
       });
     },
 
@@ -108,7 +153,7 @@ window.Api = (function ($) {
           dataType: 'json'
         })
           .done(function (res) { resolve(normalizeResponse(res)); })
-          .fail(function (jqXHR) { reject(normalizeError(jqXHR)); });
+          .fail(function (jqXHR, textStatus) { reject(normalizeError(jqXHR, textStatus)); });
       });
     }
   };
