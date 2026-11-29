@@ -194,7 +194,7 @@ $maxTable = (int) ($max_table ?? 30);
                 <span data-i18n="table_number"><?= e(__('table_number')) ?></span> <span class="text-danger">*</span>
               </label>
               <div class="relative">
-                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-subtle" aria-hidden="true">
+                <span class="pointer-events-none absolute inset-y-0 left-3.5 z-10 flex items-center text-subtle" aria-hidden="true">
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
                     <line x1="4" y1="9" x2="20" y2="9"/>
                     <line x1="4" y1="15" x2="20" y2="15"/>
@@ -202,21 +202,24 @@ $maxTable = (int) ($max_table ?? 30);
                     <line x1="16" y1="3" x2="14" y2="21"/>
                   </svg>
                 </span>
-                <select
-                  id="input-table-number"
-                  name="table_number"
-                  class="checkout-input h-12 w-full rounded-xl pl-10 pr-10 text-sm transition-all appearance-none cursor-pointer focus:outline-none"
-                >
-                  <option value="" disabled selected data-i18n="table_placeholder"><?= e(__('table_placeholder')) ?></option>
-                  <?php for ($t = 1; $t <= $maxTable; $t++): ?>
-                  <option value="<?= e((string) $t) ?>"><?= e(__('table_number')) ?> <?= e((string) $t) ?></option>
-                  <?php endfor; ?>
-                </select>
-                <span class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-subtle" aria-hidden="true">
-                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <polyline points="6 9 12 15 18 9"/>
-                  </svg>
-                </span>
+                <?php
+                  $tableOptions = [];
+                  for ($t = 1; $t <= $maxTable; $t++) {
+                      $tableOptions[(string) $t] = __('table_number') . ' ' . $t;
+                  }
+                  echo \App\Core\View::partial('dropdown', [
+                      'id'                => 'input-table-number',
+                      'name'              => 'table_number',
+                      'class'             => 'checkout-input h-12 w-full pl-10',
+                      'size'              => 'lg',
+                      'variant'           => 'checkout',
+                      'placeholder'       => __('table_placeholder'),
+                      'placeholderI18n'   => 'table_placeholder',
+                      'searchable'        => true,
+                      'searchPlaceholder' => __('table_number') . '...',
+                      'options'           => $tableOptions,
+                  ]);
+                ?>
               </div>
               <p id="error-table-number" class="hidden mt-1.5 text-xs text-danger"></p>
             </div>
