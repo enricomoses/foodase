@@ -212,4 +212,9 @@ return [
     'menu_view_all' => 'View All',
     'menu_not_found_title' => 'Menu Not Found',
     'menu_not_found_desc' => 'The menu item you are looking for may have been removed or the link is invalid.',
+    'menu_detail_info' => 'Menu Details',
+    'menu_detail_category' => 'Category',
+    'menu_detail_serving' => 'Serving',
+    'menu_detail_status' => 'Availability',
+    'menu_detail_unavailable_note' => 'This item is sold out. Please choose another item or check back later.',
 ];

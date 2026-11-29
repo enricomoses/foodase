@@ -358,8 +358,9 @@
     transform: scale(0.95);
 }
 
-/* Tombol Tambah pada kartu menu */
-#menu-catalog-page .btn-card-add {
+/* Tombol Tambah pada kartu menu (katalog /menu & "Menu Lainnya" di detail) */
+#menu-catalog-page .btn-card-add,
+#menu-detail-page .btn-card-add {
     background-color: var(--fe-accent);
     color: #FFFFFF;
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -367,11 +368,364 @@
     transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
 }
 
-#menu-catalog-page .btn-card-add:hover {
+#menu-catalog-page .btn-card-add:hover,
+#menu-detail-page .btn-card-add:hover {
     background-color: #3B82F6;
     border-color: rgba(255, 255, 255, 0.18);
 }
 
-#menu-catalog-page .btn-card-add:active {
+#menu-catalog-page .btn-card-add:active,
+#menu-detail-page .btn-card-add:active {
     transform: scale(0.94);
+}
+
+/* ==========================================================================
+   HALAMAN DETAIL MENU (/menu/[slug]) — Dark Editorial, clean & tanpa dekorasi
+   ========================================================================== */
+#menu-detail-page {
+    position: relative;
+    color: var(--fe-fg);
+}
+
+/* Breadcrumb */
+#menu-detail-page .md-crumb {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--fe-muted);
+}
+
+#menu-detail-page .md-crumb a {
+    color: var(--fe-muted);
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 0.18s ease;
+}
+
+#menu-detail-page .md-crumb a:hover {
+    color: var(--fe-fg);
+}
+
+#menu-detail-page .md-crumb a:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+#menu-detail-page .md-crumb-sep {
+    color: var(--fe-line);
+}
+
+#menu-detail-page .md-crumb-current {
+    color: var(--fe-fg);
+    font-weight: 600;
+}
+
+/* Foto produk */
+#menu-detail-page .md-media {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 1rem;
+    overflow: hidden;
+    background-color: #141411;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#menu-detail-page .md-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+#menu-detail-page .md-media-out {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(19, 19, 17, 0.72);
+}
+
+#menu-detail-page .md-media-out span {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fe-fg);
+}
+
+/* Kicker kategori */
+#menu-detail-page .md-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+#menu-detail-page .md-kicker a {
+    color: #93C5FD;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+#menu-detail-page .md-kicker a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#menu-detail-page .md-kicker a:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+#menu-detail-page .md-kicker-sep {
+    color: var(--fe-line);
+}
+
+#menu-detail-page .md-kicker-muted {
+    color: var(--fe-muted);
+}
+
+/* Judul, harga, deskripsi */
+#menu-detail-page .md-title {
+    margin: 0;
+    font-family: var(--fe-font-display);
+    font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--fe-fg);
+}
+
+#menu-detail-page .md-price {
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    color: #93C5FD;
+}
+
+#menu-detail-page .md-desc {
+    margin: 0;
+    max-width: 60ch;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--fe-fg-soft);
+}
+
+/* Daftar spesifikasi */
+#menu-detail-page .md-specs {
+    margin: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#menu-detail-page .md-spec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 14px;
+}
+
+#menu-detail-page .md-spec-row dt {
+    color: var(--fe-muted);
+}
+
+#menu-detail-page .md-spec-row dd {
+    margin: 0;
+    color: var(--fe-fg);
+    font-weight: 500;
+    text-align: right;
+}
+
+#menu-detail-page .md-spec-row dd.is-danger {
+    color: #F87171;
+}
+
+/* Stepper jumlah */
+#menu-detail-page .md-stepper {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 52px;
+    padding: 4px;
+    border-radius: 9999px;
+    background-color: var(--fe-surface);
+    border: 1px solid var(--fe-line);
+}
+
+#menu-detail-page .md-stepper button {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--fe-fg);
+    cursor: pointer;
+    transition: background-color 0.18s ease, opacity 0.18s ease;
+}
+
+#menu-detail-page .md-stepper button:hover:not(:disabled) {
+    background-color: var(--fe-surface-2);
+}
+
+#menu-detail-page .md-stepper button:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 1px;
+}
+
+#menu-detail-page .md-stepper button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+#menu-detail-page .md-stepper output {
+    min-width: 36px;
+    text-align: center;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--fe-fg);
+}
+
+/* Tombol tambah utama */
+#menu-detail-page .md-add-btn {
+    flex: 1 1 0%;
+    min-width: 0;
+    height: 52px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    border: 0;
+    background-color: var(--fe-accent);
+    color: #FFFFFF;
+    font-family: var(--fe-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+#menu-detail-page .md-add-btn:hover:not(:disabled) {
+    background-color: var(--fe-accent-strong);
+}
+
+#menu-detail-page .md-add-btn:active:not(:disabled) {
+    transform: scale(0.99);
+}
+
+#menu-detail-page .md-add-btn:focus-visible {
+    outline: 2px solid #93C5FD;
+    outline-offset: 3px;
+}
+
+#menu-detail-page .md-add-btn:disabled {
+    background-color: var(--fe-surface-2);
+    color: var(--fe-muted);
+    cursor: not-allowed;
+}
+
+#menu-detail-page .md-add-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Tombol aksi sekunder (Salin Tautan & Keranjang) */
+#menu-detail-page .md-sec-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    background-color: var(--fe-surface);
+    border: 1px solid var(--fe-line);
+    color: var(--fe-fg-soft);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+#menu-detail-page .md-sec-btn:hover {
+    background-color: var(--fe-surface-2);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: var(--fe-fg);
+}
+
+#menu-detail-page .md-sec-btn:active {
+    transform: scale(0.98);
+}
+
+#menu-detail-page .md-sec-btn:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+/* Tautan teks (Lihat Semua) */
+#menu-detail-page .md-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 2px;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    color: var(--fe-fg-soft);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.18s ease;
+}
+
+#menu-detail-page .md-link-btn:hover {
+    color: var(--fe-fg);
+}
+
+#menu-detail-page .md-link-btn:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+/* Peringatan menu habis */
+#menu-detail-page .md-alert {
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background-color: rgba(var(--fe-danger-rgb), 0.08);
+    border: 1px solid rgba(var(--fe-danger-rgb), 0.3);
+    font-size: 13px;
+    line-height: 1.55;
+    color: #FCA5A5;
+}
+
+@media (max-width: 380px) {
+    #menu-detail-page .md-add-btn {
+        font-size: 14px;
+        padding: 0 14px;
+    }
 }

@@ -81,6 +81,30 @@ $(function () {
     UI.toast('success', `${menuState.name} × ${totalQty}`, t('toast_added', 'Berhasil Ditambahkan'));
   });
 
+  // Quick add (+1) dari kartu "Menu Lainnya" — perilaku sama dengan katalog /menu
+  $page.on('click', '.btn-card-add', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const $btn = $(this);
+    const item = {
+      id: parseInt($btn.attr('data-id'), 10) || 0,
+      name: String($btn.attr('data-name') || ''),
+      price: parseInt($btn.attr('data-price'), 10) || 0,
+      image_url: String($btn.attr('data-image') || ''),
+      category_name: String($btn.attr('data-category') || '')
+    };
+    if (!item.id) return;
+
+    const updatedCart = CartStore.add(item, 1);
+    const currentItem = updatedCart.find(function (it) {
+      return parseInt(it.id, 10) === item.id;
+    });
+    const totalQty = currentItem ? currentItem.qty : 1;
+
+    UI.toast('success', `${item.name} × ${totalQty}`, t('toast_added', 'Berhasil Ditambahkan'));
+  });
+
   $('#btn-share-menu').on('click', function () {
     const shareUrl = window.location.href;
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -110,7 +134,7 @@ $(function () {
         menuState.is_available = !!data.is_available;
 
         $('#detail-name, #detail-breadcrumb-name').text(menuState.name);
-        $('#detail-category, #detail-breadcrumb-cat').text(menuState.category_name);
+        $('#detail-category, #detail-breadcrumb-cat, #detail-spec-category').text(menuState.category_name);
         $('#detail-price').text(formatRupiah(menuState.price));
         $('#detail-description').text(data.description || t('no_description', 'Tidak ada deskripsi.'));
         renderStepper();

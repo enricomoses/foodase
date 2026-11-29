@@ -212,4 +212,9 @@ return [
     'menu_view_all' => '查看全部',
     'menu_not_found_title' => '未找到该菜单',
     'menu_not_found_desc' => '您查找的菜品可能已下架或链接无效。',
+    'menu_detail_info' => '菜品详情',
+    'menu_detail_category' => '分类',
+    'menu_detail_serving' => '供应方式',
+    'menu_detail_status' => '供应状态',
+    'menu_detail_unavailable_note' => '该菜品已售罄，请选择其他菜品或稍后再来。',
 ];

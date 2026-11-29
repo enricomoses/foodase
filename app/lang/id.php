@@ -212,4 +212,9 @@ return [
     'menu_view_all' => 'Lihat Semua',
     'menu_not_found_title' => 'Menu Tidak Ditemukan',
     'menu_not_found_desc' => 'Menu yang Anda cari mungkin sudah dihapus atau tautannya tidak valid.',
+    'menu_detail_info' => 'Detail Menu',
+    'menu_detail_category' => 'Kategori',
+    'menu_detail_serving' => 'Penyajian',
+    'menu_detail_status' => 'Ketersediaan',
+    'menu_detail_unavailable_note' => 'Menu ini sedang habis. Silakan pilih menu lain atau cek kembali nanti.',
 ];
