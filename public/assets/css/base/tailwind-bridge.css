@@ -114,8 +114,8 @@
     tbody tr { border-color: var(--fe-line) !important; }
     tbody tr:hover { background-color: rgba(var(--fe-surface-rgb), 0.55) !important; }
 
-    /* Header & sidebar layout staf */
-    header {
+    /* Header & sidebar layout staf (hanya top-level, jangan bocor ke <header> semantik di dalam <main>) */
+    header:not(main header) {
         background-color: var(--fe-bg-2) !important;
         border-color: var(--fe-line) !important;
         color: var(--fe-fg) !important;

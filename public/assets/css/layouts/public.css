@@ -306,12 +306,12 @@
     .lp-nav-cart { width: 36px; height: 36px; }
 }
 
-/* Navbar publik normal (halaman selain landing) */
-header:not(.hero-nav) {
+/* Navbar publik normal (halaman selain landing, hanya top-level) */
+body > header:not(.hero-nav) {
     backdrop-filter: blur(14px);
 }
 
-header:not(.hero-nav) nav a {
+body > header:not(.hero-nav) nav a {
     letter-spacing: 0.08em;
 }
 
