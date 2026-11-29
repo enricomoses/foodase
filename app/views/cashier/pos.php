@@ -238,8 +238,24 @@ declare(strict_types=1);
 
         <!-- Footer Total & Aksi Simpan / Simpan & Bayar -->
         <div class="px-5 py-4 border-t border-line space-y-4 shrink-0 bg-white">
+          <!-- Rincian Biaya -->
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-subtle">Subtotal</span>
+              <span id="pos-subtotal-amount" class="font-medium text-ink tabular-nums">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-subtle">Biaya Layanan</span>
+              <span id="pos-service-fee-amount" class="font-medium text-ink tabular-nums">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-subtle">PPN (10%)</span>
+              <span id="pos-tax-amount" class="font-medium text-ink tabular-nums">Rp 0</span>
+            </div>
+          </div>
+
           <!-- Total -->
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between pt-2 border-t border-line">
             <span class="text-sm font-medium text-subtle">Total Pesanan</span>
             <span id="pos-total-amount" class="text-2xl font-bold text-ink tabular-nums tracking-tight">Rp 0</span>
           </div>

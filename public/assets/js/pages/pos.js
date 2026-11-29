@@ -350,10 +350,14 @@ $(function () {
   function renderCart() {
     const $container = $('#pos-cart-items').empty();
     const count = getCartTotalCount();
-    const total = getCartTotal();
+    const subtotal = getCartTotal();
+    const pricing = window.Fmt.calculateTotals(subtotal);
 
     $('#pos-items-count-badge').text(count + ' item');
-    $('#pos-total-amount').text(formatRupiah(total));
+    $('#pos-subtotal-amount').text(formatRupiah(pricing.subtotal));
+    $('#pos-service-fee-amount').text(formatRupiah(pricing.service_fee));
+    $('#pos-tax-amount').text(formatRupiah(pricing.tax));
+    $('#pos-total-amount').text(formatRupiah(pricing.total));
 
     if (cartItems.length === 0) {
       $('#pos-cart-empty').removeClass('hidden');

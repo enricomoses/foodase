@@ -25,6 +25,10 @@ $method      = match ($payment['method'] ?? '') {
 $paidAt      = (string) ($payment['paid_at'] ?? ($order['updated_at'] ?? date('Y-m-d H:i:s')));
 $cashierName = (string) ($payment['cashier_name'] ?? '—');
 $total       = (int) ($payment['total'] ?? $order['total'] ?? 0);
+$breakdown   = \App\Services\OrderService::resolveBreakdown($order, $items);
+$subtotal    = (int) $breakdown['subtotal'];
+$serviceFee  = (int) $breakdown['service_fee'];
+$tax         = (int) $breakdown['tax'];
 $amountPaid  = (int) ($payment['amount_paid'] ?? 0);
 $change      = (int) ($payment['change_amount'] ?? 0);
 
@@ -65,6 +69,22 @@ $dateFormatted = date('d/m/Y H:i', strtotime($paidAt) ?: time());
 
 <hr class="receipt-divider">
 
+<div class="summary-row">
+  <span>Subtotal</span>
+  <span><?= e(rupiah($subtotal)) ?></span>
+</div>
+<?php if ($serviceFee > 0): ?>
+<div class="summary-row">
+  <span>Biaya Layanan</span>
+  <span><?= e(rupiah($serviceFee)) ?></span>
+</div>
+<?php endif; ?>
+<?php if ($tax > 0): ?>
+<div class="summary-row">
+  <span>PPN (10%)</span>
+  <span><?= e(rupiah($tax)) ?></span>
+</div>
+<?php endif; ?>
 <div class="summary-row total">
   <span>TOTAL</span>
   <span><?= e(rupiah($total)) ?></span>
