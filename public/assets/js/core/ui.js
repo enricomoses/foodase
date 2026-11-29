@@ -4,12 +4,35 @@
 window.UI = (function ($) {
   'use strict';
 
-  // Inisialisasi event listener global untuk menutup modal dengan Escape dan klik latar
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const lastFocused = {};
+
+  // Escape menutup hanya modal paling atas; Tab dikurung di dalam modal (focus trap)
   $(document).on('keydown', function (e) {
+    const $open = $('.fixed[role="dialog"]:not(.hidden)');
+    if (!$open.length) return;
+    const $top = $open.last();
+
     if (e.key === 'Escape' || e.keyCode === 27) {
-      $('.fixed[role="dialog"]:not(.hidden)').each(function () {
-        UI.closeModal(this.id);
-      });
+      UI.closeModal($top.attr('id'));
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const $items = $top.find(FOCUSABLE).filter(':visible');
+      if (!$items.length) return;
+      const first = $items[0];
+      const last = $items[$items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!$top[0].contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 
@@ -205,8 +228,21 @@ window.UI = (function ($) {
       const cleanId = id.replace(/^#/, '');
       const modal = $('#' + cleanId);
       if (modal.length) {
+        lastFocused[cleanId] = document.activeElement;
+        const $title = modal.find('h2, h3').first();
+        if ($title.length) {
+          if (!$title.attr('id')) $title.attr('id', cleanId + '-title');
+          modal.attr('aria-labelledby', $title.attr('id'));
+        }
         modal.removeClass('hidden');
         $('body').addClass('overflow-hidden');
+
+        // Pindahkan fokus ke elemen interaktif pertama (selain tombol tutup)
+        const $focusable = modal.find(FOCUSABLE).filter(':visible').not('[data-modal-dismiss][aria-label]');
+        const $target = $focusable.first().length ? $focusable.first() : modal.find(FOCUSABLE).filter(':visible').first();
+        if ($target.length) {
+          setTimeout(function () { $target[0].focus({ preventScroll: true }); }, 30);
+        }
       }
     },
 
@@ -221,6 +257,12 @@ window.UI = (function ($) {
         modal.addClass('hidden');
         if ($('.fixed[role="dialog"]:not(.hidden)').length === 0) {
           $('body').removeClass('overflow-hidden');
+        }
+        // Kembalikan fokus ke elemen pemicu
+        const prev = lastFocused[cleanId];
+        delete lastFocused[cleanId];
+        if (prev && document.body.contains(prev) && typeof prev.focus === 'function') {
+          prev.focus({ preventScroll: true });
         }
       }
     },
