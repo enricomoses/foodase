@@ -4,12 +4,15 @@ declare(strict_types=1);
 /**
  * CLI Migration & Seeder Runner (Native PHP + PDO).
  *
+ * Menjalankan file migrasi per tabel dari folder `database/migrations/*.sql`
+ * secara berurutan dan mencatat riwayat eksekusi di tabel `schema_migrations`.
+ *
  * Penggunaan:
- *   php database/migrate.php                 Pasang skema bila belum terpasang
- *   php database/migrate.php --fresh         Drop & buat ulang DB dari 0 + pasang schema.sql
+ *   php database/migrate.php                 Jalankan migrasi yang belum dieksekusi
+ *   php database/migrate.php --fresh         Drop & buat ulang DB dari 0 + jalankan semua migrasi
  *   php database/migrate.php --seed          Jalankan seeder secara idempotent
- *   php database/migrate.php --fresh --seed  Reset DB dari 0 lalu jalankan seluruh seeder
- *   php database/migrate.php --status        Tampilkan status tabel & migrasi
+ *   php database/migrate.php --fresh --seed  Reset DB dari 0, jalankan semua migrasi + seeder
+ *   php database/migrate.php --status        Tampilkan status tabel & migrasi (Ran / Pending)
  *   php database/migrate.php --help          Tampilkan bantuan perintah
  */
 
@@ -32,8 +35,7 @@ set_exception_handler(static function (Throwable $e): void {
     exit(1);
 });
 
-const INITIAL_MIGRATION_NAME = '0001_initial_schema';
-const SCHEMA_FILE_PATH       = __DIR__ . '/schema.sql';
+const MIGRATIONS_DIR = __DIR__ . '/migrations';
 
 exit(main($argv));
 
@@ -72,19 +74,16 @@ function main(array $argv): int
         $serverPdo->exec(
             "CREATE DATABASE `{$dbName}` CHARACTER SET {$charset} COLLATE {$collate}"
         );
-        applySchema($dbName);
+        runPendingMigrations($dbName);
+    } elseif (!$flags['seed']) {
+        $serverPdo->exec(
+            "CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET {$charset} COLLATE {$collate}"
+        );
+        runPendingMigrations($dbName);
     } else {
         $serverPdo->exec(
             "CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET {$charset} COLLATE {$collate}"
         );
-
-        $pdo = Database::connection();
-        if (!tableExists($pdo, $dbName, 'schema_migrations')) {
-            echo "Menyiapkan skema awal pada database `{$dbName}`..." . PHP_EOL;
-            applySchema($dbName);
-        } else {
-            echo "Skema database `{$dbName}` sudah terpasang (gunakan --fresh untuk reset dari 0)." . PHP_EOL;
-        }
     }
 
     if ($flags['seed']) {
@@ -186,41 +185,108 @@ function tableExists(PDO $pdo, string $dbName, string $tableName): bool
 }
 
 /**
- * Jalankan file schema.sql dan catat versi awal ke schema_migrations.
+ * Pastikan tabel tracking `schema_migrations` tersedia sebelum menjalankan migrasi.
  */
-function applySchema(string $dbName): void
+function ensureMigrationsTable(PDO $pdo): void
 {
-    if (!is_file(SCHEMA_FILE_PATH)) {
-        throw new RuntimeException('File schema.sql tidak ditemukan di ' . SCHEMA_FILE_PATH);
-    }
-
-    $sql = file_get_contents(SCHEMA_FILE_PATH);
-    if ($sql === false) {
-        throw new RuntimeException('Gagal membaca file schema.sql.');
-    }
-
-    $statements = splitSqlStatements($sql);
-    $pdo        = Database::connection();
-
-    foreach ($statements as $statement) {
-        $pdo->exec($statement);
-    }
-
-    $stmt = $pdo->prepare(
-        'INSERT INTO schema_migrations (migration, batch)
-         VALUES (:migration, :batch)
-         ON DUPLICATE KEY UPDATE batch = VALUES(batch), executed_at = CURRENT_TIMESTAMP'
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS schema_migrations (
+            id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            migration   VARCHAR(150) NOT NULL,
+            batch       INT UNSIGNED NOT NULL DEFAULT 1,
+            executed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_schema_migrations_name (migration)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
-    $stmt->execute([
-        ':migration' => INITIAL_MIGRATION_NAME,
-        ':batch'     => 1,
-    ]);
-
-    echo "  - Skema diterapkan ke `{$dbName}` (" . count($statements) . " statement)." . PHP_EOL;
 }
 
 /**
- * Tampilkan status database, tabel, jumlah baris, dan riwayat migrasi.
+ * Ambil daftar seluruh file migrasi SQL di folder `database/migrations/` terurut ascending.
+ *
+ * @return array<string, string> Map [migration_name => absolute_file_path]
+ */
+function discoverMigrations(): array
+{
+    if (!is_dir(MIGRATIONS_DIR)) {
+        throw new RuntimeException('Folder migrasi tidak ditemukan di ' . MIGRATIONS_DIR);
+    }
+
+    $files = glob(MIGRATIONS_DIR . '/*.sql');
+    if ($files === false) {
+        throw new RuntimeException('Gagal membaca folder migrasi: ' . MIGRATIONS_DIR);
+    }
+
+    sort($files, SORT_STRING);
+
+    $migrations = [];
+    foreach ($files as $file) {
+        $name = pathinfo($file, PATHINFO_FILENAME);
+        $migrations[$name] = $file;
+    }
+
+    return $migrations;
+}
+
+/**
+ * Jalankan semua file migrasi yang belum tercatat di tabel `schema_migrations`.
+ */
+function runPendingMigrations(string $dbName): void
+{
+    $pdo = Database::connection();
+    ensureMigrationsTable($pdo);
+
+    $allMigrations = discoverMigrations();
+    if (empty($allMigrations)) {
+        echo "Tidak ada file migrasi (*.sql) di " . MIGRATIONS_DIR . PHP_EOL;
+        return;
+    }
+
+    $executed = $pdo->query('SELECT migration FROM schema_migrations')
+        ->fetchAll(PDO::FETCH_COLUMN);
+    $executedMap = array_flip($executed);
+
+    $pending = [];
+    foreach ($allMigrations as $name => $path) {
+        if (!isset($executedMap[$name])) {
+            $pending[$name] = $path;
+        }
+    }
+
+    if (empty($pending)) {
+        echo "Semua migrasi pada database `{$dbName}` sudah up-to-date." . PHP_EOL;
+        return;
+    }
+
+    $nextBatch = (int) $pdo->query('SELECT COALESCE(MAX(batch), 0) FROM schema_migrations')->fetchColumn() + 1;
+    $recordStmt = $pdo->prepare(
+        'INSERT INTO schema_migrations (migration, batch) VALUES (:migration, :batch)'
+    );
+
+    echo "Menjalankan migrasi pada database `{$dbName}` (Batch {$nextBatch})..." . PHP_EOL;
+
+    foreach ($pending as $name => $path) {
+        $sql = file_get_contents($path);
+        if ($sql === false) {
+            throw new RuntimeException("Gagal membaca file migrasi: {$path}");
+        }
+
+        $statements = splitSqlStatements($sql);
+        foreach ($statements as $statement) {
+            $pdo->exec($statement);
+        }
+
+        $recordStmt->execute([
+            ':migration' => $name,
+            ':batch'     => $nextBatch,
+        ]);
+
+        echo "  [OK] {$name}" . PHP_EOL;
+    }
+}
+
+/**
+ * Tampilkan status database, tabel, jumlah baris, dan status seluruh file migrasi.
  */
 function showStatus(string $dbName): void
 {
@@ -250,19 +316,30 @@ function showStatus(string $dbName): void
         echo sprintf("  - %-22s %d baris", $table, $count) . PHP_EOL;
     }
 
+    $ranMap = [];
     if (tableExists($pdo, $dbName, 'schema_migrations')) {
-        echo PHP_EOL . "Riwayat Migrasi:" . PHP_EOL;
-        $migrations = $pdo->query(
+        $rows = $pdo->query(
             'SELECT migration, batch, executed_at FROM schema_migrations ORDER BY id ASC'
         )->fetchAll(PDO::FETCH_ASSOC);
 
-        foreach ($migrations as $row) {
+        foreach ($rows as $row) {
+            $ranMap[(string) $row['migration']] = $row;
+        }
+    }
+
+    $allMigrations = discoverMigrations();
+    echo PHP_EOL . "Status Migrasi:" . PHP_EOL;
+    foreach (array_keys($allMigrations) as $name) {
+        if (isset($ranMap[$name])) {
+            $row = $ranMap[$name];
             echo sprintf(
-                "  [Batch %d] %-28s (%s)",
+                "  [Ran     | Batch %d] %-34s (%s)",
                 (int) $row['batch'],
-                (string) $row['migration'],
+                $name,
                 (string) $row['executed_at']
             ) . PHP_EOL;
+        } else {
+            echo sprintf("  [Pending | -      ] %s", $name) . PHP_EOL;
         }
     }
 }
@@ -278,10 +355,10 @@ function splitSqlStatements(string $sql): array
     $buffer     = '';
     $length     = strlen($sql);
 
-    $inSingleQuote = false;
-    $inDoubleQuote = false;
-    $inBacktick    = false;
-    $inLineComment = false;
+    $inSingleQuote  = false;
+    $inDoubleQuote  = false;
+    $inBacktick     = false;
+    $inLineComment  = false;
     $inBlockComment = false;
 
     for ($i = 0; $i < $length; $i++) {
@@ -367,13 +444,13 @@ function splitSqlStatements(string $sql): array
 function printHelp(): void
 {
     echo <<<TEXT
-FooDase Database Runner (Native PHP)
+FoodEase Database Runner (Native PHP)
 
 Penggunaan:
-  php database/migrate.php                 Pasang skema bila belum terpasang
-  php database/migrate.php --fresh         Drop & buat ulang database dari 0 lalu pasang schema.sql
+  php database/migrate.php                 Jalankan file migrasi yang belum dieksekusi
+  php database/migrate.php --fresh         Drop & buat ulang database dari 0 lalu jalankan semua migrasi
   php database/migrate.php --seed          Jalankan semua seeder secara idempotent
-  php database/migrate.php --fresh --seed  Reset database dari 0 dan jalankan semua seeder
+  php database/migrate.php --fresh --seed  Reset database dari 0, jalankan semua migrasi dan seeder
   php database/migrate.php --status        Tampilkan daftar tabel, jumlah baris, dan status migrasi
   php database/migrate.php --help          Tampilkan pesan bantuan ini
 
