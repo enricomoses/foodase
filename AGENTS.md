@@ -46,5 +46,5 @@ Aplikasi pemesanan makanan + kasir untuk kafe. Spesifikasi lengkap ada di `prd.m
 ## Cara kerja
 - Kerjakan HANYA fitur yang diminta. Jangan refactor atau mengubah file di luar scope kecuali perlu, dan jelaskan alasannya.
 - Jangan mengubah `database/schema.sql` tanpa izin. Bila perlu perubahan skema, usulkan file SQL migrasi baru di `database/`.
-- Jangan menjalankan `git commit`, perintah destruktif, atau menghapus data.
+- Jangan menjalankan `git commit` (kecuali diminta secara eksplisit oleh user), perintah destruktif, atau menghapus data.
 - Setelah selesai, laporkan: (1) daftar file dibuat/diubah, (2) langkah menguji secara manual, (3) asumsi yang dibuat, (4) hal yang belum selesai.
