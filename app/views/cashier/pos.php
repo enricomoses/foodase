@@ -127,8 +127,11 @@ declare(strict_types=1);
           </button>
         </div>
 
+        <!-- Body Scrollable: Form Pelanggan + Item Terpilih (agar Header & Footer selalu terlihat) -->
+        <div class="flex-1 min-h-0 overflow-y-auto divide-y divide-line">
+
         <!-- Form Pelanggan & Detail Pesanan -->
-        <div class="px-5 py-4 border-b border-line space-y-3.5 shrink-0 bg-white">
+        <div class="px-5 py-4 space-y-3.5 bg-white">
 
           <!-- Input Nama Pelanggan -->
           <div>
@@ -215,14 +218,14 @@ declare(strict_types=1);
 
         </div>
 
-        <!-- Daftar Item Terpilih (Scrollable) -->
-        <div class="px-5 py-4 flex-1">
+        <!-- Daftar Item Terpilih -->
+        <div class="px-5 py-4">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-bold text-ink uppercase tracking-wider">Item Terpilih</span>
           </div>
 
           <!-- State Kosong Keranjang -->
-          <div id="pos-cart-empty" class="py-8 text-center text-subtle">
+          <div id="pos-cart-empty" class="py-6 text-center text-subtle">
             <div class="mx-auto w-10 h-10 rounded-full bg-surface flex items-center justify-center text-subtle mb-2">
               <?= icon('cart', 'h-5 w-5') ?>
             </div>
@@ -231,13 +234,15 @@ declare(strict_types=1);
           </div>
 
           <!-- Kontainer Item -->
-          <div id="pos-cart-items" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+          <div id="pos-cart-items" class="space-y-3">
             <!-- Dirender secara dinamis oleh pos.js -->
           </div>
         </div>
 
+        </div><!-- /Body Scrollable -->
+
         <!-- Footer Total & Aksi Simpan / Simpan & Bayar -->
-        <div class="px-5 py-4 border-t border-line space-y-4 shrink-0 bg-white">
+        <div class="px-5 py-3.5 border-t border-line space-y-3 shrink-0 bg-white">
           <!-- Rincian Biaya -->
           <div class="space-y-1.5 text-xs">
             <div class="flex items-center justify-between">
