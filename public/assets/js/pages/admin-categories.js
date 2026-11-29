@@ -1,5 +1,5 @@
 /**
- * Logika halaman kelola kategori admin (FR-CAT-01 s.d. FR-CAT-03, BR-14).
+ * Logika halaman kelola kategori admin (FR-CAT-01 s.d. FR-CAT-03, BR-14) — Dark Editorial FooDase.
  */
 (function ($) {
   'use strict';
@@ -11,7 +11,6 @@
   const $tableWrapper = $('#category-table-wrapper');
   const $tableBody = $('#category-table-body');
 
-  const $modal = $('#modal-category-form');
   const $modalTitle = $('#modal-category-title');
   const $form = $('#form-category');
   const $inputId = $('#category-id');
@@ -23,34 +22,32 @@
   const $formAlertMessage = $('#form-category-alert-message');
   const $btnSave = $('#btn-save-category');
 
-  // Bersihkan pesan error pada form modal
   function clearFormErrors() {
     $formAlert.addClass('hidden');
     $formAlertMessage.text('');
     $errorName.addClass('hidden').text('');
     $errorSortOrder.addClass('hidden').text('');
-    $inputName.removeClass('border-danger focus:border-danger bg-white');
-    $inputSortOrder.removeClass('border-danger focus:border-danger bg-white');
+    $inputName.removeClass('border-danger');
+    $inputSortOrder.removeClass('border-danger');
   }
 
   function showFieldError($input, $errorEl, message) {
     $errorEl.text(message).removeClass('hidden');
-    $input.addClass('border-danger focus:border-danger bg-white');
+    $input.addClass('border-danger');
   }
 
   $inputName.on('input', function () {
     $errorName.addClass('hidden').text('');
-    $inputName.removeClass('border-danger focus:border-danger bg-white');
+    $inputName.removeClass('border-danger');
     $formAlert.addClass('hidden');
   });
 
   $inputSortOrder.on('input', function () {
     $errorSortOrder.addClass('hidden').text('');
-    $inputSortOrder.removeClass('border-danger focus:border-danger bg-white');
+    $inputSortOrder.removeClass('border-danger');
     $formAlert.addClass('hidden');
   });
 
-  // Muat data kategori via AJAX (FR-CAT-01)
   function loadCategories() {
     $loading.removeClass('hidden');
     $error.addClass('hidden');
@@ -62,6 +59,12 @@
         $loading.addClass('hidden');
         const categories = res.data || [];
 
+        const totalMenus = categories.reduce(function (sum, c) {
+          return sum + (parseInt(c.menu_count, 10) || 0);
+        }, 0);
+        $('#cat-stat-total').text(categories.length + ' kategori');
+        $('#cat-stat-menus').text(totalMenus + ' menu');
+
         if (!categories.length) {
           $empty.removeClass('hidden');
           return;
@@ -70,42 +73,45 @@
         let rowsHtml = '';
         categories.forEach(function (cat) {
           const menuCount = parseInt(cat.menu_count, 10) || 0;
+          const sortOrder = parseInt(cat.sort_order, 10) || 0;
           const menuBadge = menuCount > 0
-            ? `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-surface text-ink">${menuCount} menu</span>`
-            : `<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium border border-line text-subtle">0 menu</span>`;
+            ? `<span class="fe-badge fe-badge--info font-mono">${menuCount} menu</span>`
+            : `<span class="fe-badge fe-badge--neutral font-mono">0 menu</span>`;
 
           rowsHtml += `
-            <tr class="hover:bg-surface transition-colors">
-              <td class="py-3.5 px-5">
-                <span class="inline-flex items-center justify-center min-w-[28px] h-7 px-2 rounded-md bg-surface text-xs font-bold text-ink">
-                  ${parseInt(cat.sort_order, 10) || 0}
+            <tr>
+              <td>
+                <span class="inline-flex items-center justify-center min-w-[34px] h-7 px-2 rounded-md bg-[#151512] border border-white/[0.08] font-mono text-xs font-semibold text-[#BCBCB6]">
+                  ${String(sortOrder).padStart(2, '0')}
                 </span>
               </td>
-              <td class="py-3.5 px-5">
-                <span class="font-bold text-ink text-sm">${UI.escape(cat.name)}</span>
+              <td>
+                <span class="font-semibold text-ink text-sm">${UI.escape(cat.name)}</span>
               </td>
-              <td class="py-3.5 px-5 text-center">
+              <td class="text-center whitespace-nowrap">
                 ${menuBadge}
               </td>
-              <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                <button
-                  type="button"
-                  class="btn-edit h-8 px-3 rounded-full bg-surface text-ink text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
-                  data-id="${cat.id}"
-                  data-name="${UI.escape(cat.name)}"
-                  data-sort="${cat.sort_order}"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  class="btn-delete h-8 px-3 rounded-full bg-danger-light text-danger text-xs font-medium hover:bg-red-100 transition-colors cursor-pointer ml-1.5"
-                  data-id="${cat.id}"
-                  data-name="${UI.escape(cat.name)}"
-                  data-count="${menuCount}"
-                >
-                  Hapus
-                </button>
+              <td class="text-right whitespace-nowrap">
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    class="btn-edit fe-btn-secondary fe-btn-sm"
+                    data-id="${cat.id}"
+                    data-name="${UI.escape(cat.name)}"
+                    data-sort="${cat.sort_order}"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-delete fe-btn-danger fe-btn-sm"
+                    data-id="${cat.id}"
+                    data-name="${UI.escape(cat.name)}"
+                    data-count="${menuCount}"
+                  >
+                    Hapus
+                  </button>
+                </div>
               </td>
             </tr>
           `;
@@ -121,12 +127,10 @@
       });
   }
 
-  // Tombol Coba Lagi saat gagal load
   $('#btn-retry-load').on('click', function () {
     loadCategories();
   });
 
-  // Buka modal untuk Tambah Kategori
   function openAddModal() {
     clearFormErrors();
     $form[0].reset();
@@ -143,7 +147,6 @@
     openAddModal();
   });
 
-  // Buka modal untuk Edit Kategori
   $(document).on('click', '.btn-edit', function () {
     clearFormErrors();
     const id = $(this).data('id');
@@ -162,7 +165,6 @@
     }, 100);
   });
 
-  // Submit form modal (Tambah / Edit via AJAX - FR-CAT-02)
   $form.on('submit', function (e) {
     e.preventDefault();
     clearFormErrors();
@@ -190,9 +192,7 @@
       hasError = true;
     }
 
-    if (hasError) {
-      return;
-    }
+    if (hasError) return;
 
     UI.setLoading($btnSave, true);
 
@@ -228,7 +228,6 @@
       });
   });
 
-  // Hapus Kategori dengan Konfirmasi (FR-CAT-03 & BR-14)
   $(document).on('click', '.btn-delete', function () {
     const id = $(this).data('id');
     const name = $(this).data('name');
@@ -241,9 +240,7 @@
 
     UI.confirm(confirmMsg, 'Konfirmasi Hapus Kategori')
       .then(function (confirmed) {
-        if (!confirmed) {
-          return;
-        }
+        if (!confirmed) return;
 
         Api.post('api/categories/delete.php', { id: parseInt(id, 10) })
           .then(function (res) {
@@ -256,6 +253,5 @@
       });
   });
 
-  // Panggilan awal saat halaman dimuat
   loadCategories();
 })(jQuery);

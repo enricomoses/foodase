@@ -1,12 +1,9 @@
 /**
- * Logika halaman kelola menu admin (FR-MENU-01..06, BR-02, BR-13).
- * Fitur: filter pencarian debounce 300ms, filter kategori, tabel paginasi,
- *        toggle ketersediaan, modal tambah/edit dengan preview foto, soft-delete.
+ * Logika halaman kelola menu admin (FR-MENU-01..06, BR-02, BR-13) — Dark Editorial FooDase.
  */
 (function ($) {
   'use strict';
 
-  /* ── Referensi DOM ─────────────────────────────────────────────── */
   const $loading      = $('#menu-loading');
   const $error        = $('#menu-error');
   const $errorMsg     = $('#menu-error-message');
@@ -18,8 +15,8 @@
   const $pageBtns     = $('#menu-pagination-btns');
   const $search       = $('#menu-search');
   const $filterCat    = $('#menu-filter-category');
+  const $totalPill    = $('#menu-total-pill');
 
-  const $modal        = $('#modal-menu-form');
   const $modalTitle   = $('#modal-menu-title');
   const $form         = $('#form-menu');
   const $inputId      = $('#menu-id');
@@ -35,12 +32,10 @@
   const $formAlert    = $('#form-menu-alert');
   const $formAlertMsg = $('#form-menu-alert-message');
 
-  /* ── State ──────────────────────────────────────────────────────── */
   let currentPage      = 1;
   let searchTimeout    = null;
   const placeholderSrc = $imgPreview.attr('src');
 
-  /* ── Helpers: errori field ──────────────────────────────────────── */
   function clearFormErrors() {
     $formAlert.addClass('hidden');
     $formAlertMsg.text('');
@@ -48,23 +43,21 @@
       $('#error-menu-' + f).addClass('hidden').text('');
     });
     [$inputName, $inputCat, $inputPrice, $inputDesc].forEach(function ($el) {
-      $el.removeClass('border-danger focus:border-danger bg-white');
+      $el.removeClass('border-danger');
     });
   }
 
   function showFieldError($input, errorId, message) {
     $('#' + errorId).text(message).removeClass('hidden');
     if ($input) {
-      $input.addClass('border-danger focus:border-danger bg-white');
+      $input.addClass('border-danger');
     }
   }
 
-  /* ── Format Rupiah ──────────────────────────────────────────────── */
   function formatRupiah(amount) {
     return 'Rp ' + parseInt(amount, 10).toLocaleString('id-ID');
   }
 
-  /* ── Muat daftar menu ───────────────────────────────────────────── */
   function loadMenus(page) {
     page = page || 1;
     currentPage = page;
@@ -86,8 +79,11 @@
     Api.get('api/menus/list.php', params)
       .then(function (res) {
         $loading.addClass('hidden');
-        const data = res.data || {};
-        const rows = data.data || [];
+        const data  = res.data || {};
+        const rows  = data.data || [];
+        const total = data.total || 0;
+
+        $totalPill.text(total + ' item');
 
         if (!rows.length) {
           $empty.removeClass('hidden');
@@ -106,61 +102,63 @@
       });
   }
 
-  /* ── Render baris tabel ─────────────────────────────────────────── */
   function renderTable(rows) {
     let html = '';
     rows.forEach(function (m) {
-      const isAvail = m.is_available;
+      const isAvail = !!m.is_available;
       const imgSrc  = UI.escape(m.image_url || placeholderSrc);
 
-      const availBadge = isAvail
-        ? '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-accent-light text-accent-dark">Tersedia</span>'
-        : '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-surface text-subtle border border-line">Tidak</span>';
+      const statusLabel = isAvail
+        ? '<span class="fe-badge fe-badge--success menu-avail-label">Tersedia</span>'
+        : '<span class="fe-badge fe-badge--neutral menu-avail-label">Habis</span>';
 
-      // Toggle switch
-      const toggleChecked = isAvail ? 'checked' : '';
       const toggleSwitch = `
-        <label class="relative inline-flex items-center cursor-pointer" title="${isAvail ? 'Klik untuk nonaktifkan' : 'Klik untuk aktifkan'}">
-          <input type="checkbox" class="sr-only peer toggle-avail" data-id="${m.id}" ${toggleChecked}>
-          <div class="w-9 h-5 bg-line rounded-full peer peer-checked:bg-black transition-colors"></div>
-          <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+        <label class="fe-switch" title="${isAvail ? 'Nonaktifkan menu' : 'Aktifkan menu'}">
+          <input type="checkbox" class="sr-only toggle-avail" data-id="${m.id}" ${isAvail ? 'checked' : ''}>
+          <span class="fe-switch-track fe-switch-track--emerald"></span>
+          <span class="fe-switch-thumb"></span>
         </label>`;
 
       html += `
-        <tr class="hover:bg-surface transition-colors" data-menu-id="${m.id}">
-          <td class="py-3 px-4">
+        <tr data-menu-id="${m.id}">
+          <td>
             <img
               src="${imgSrc}"
               alt="${UI.escape(m.name)}"
-              class="w-12 h-12 rounded-lg object-cover bg-surface border border-line"
+              class="w-12 h-12 rounded-lg object-cover bg-[#151512] border border-white/[0.08]"
               onerror="this.src='${UI.escape(placeholderSrc)}'"
             >
           </td>
-          <td class="py-3 px-4">
-            <span class="font-medium text-ink">${UI.escape(m.name)}</span>
-            ${m.description ? `<p class="text-xs text-subtle mt-0.5 line-clamp-1">${UI.escape(m.description)}</p>` : ''}
+          <td class="min-w-[200px]">
+            <div class="font-semibold text-ink text-sm">${UI.escape(m.name)}</div>
+            ${m.description ? `<p class="text-xs text-subtle mt-0.5 line-clamp-1 max-w-md">${UI.escape(m.description)}</p>` : ''}
           </td>
-          <td class="py-3 px-4">
-            <span class="text-xs text-subtle">${UI.escape(m.category_name || '-')}</span>
+          <td class="whitespace-nowrap">
+            <span class="fe-badge fe-badge--neutral">${UI.escape(m.category_name || '-')}</span>
           </td>
-          <td class="py-3 px-4 text-right font-medium tabular-nums">
+          <td class="text-right font-mono text-sm font-semibold text-ink tabular-nums whitespace-nowrap">
             ${formatRupiah(m.price)}
           </td>
-          <td class="py-3 px-4 text-center">
-            ${toggleSwitch}
+          <td class="text-center whitespace-nowrap">
+            <div class="inline-flex items-center justify-center gap-2.5">
+              ${toggleSwitch}
+              ${statusLabel}
+            </div>
           </td>
-          <td class="py-3 px-4 text-right whitespace-nowrap">
-            <button
-              type="button"
-              class="btn-edit-menu h-8 px-3 rounded-full bg-surface text-ink text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
-              data-id="${m.id}"
-            >Edit</button>
-            <button
-              type="button"
-              class="btn-delete-menu h-8 px-3 rounded-full bg-danger-light text-danger text-xs font-medium hover:bg-red-100 transition-colors cursor-pointer ml-1.5"
-              data-id="${m.id}"
-              data-name="${UI.escape(m.name)}"
-            >Hapus</button>
+          <td class="text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                class="btn-edit-menu fe-btn-secondary fe-btn-sm"
+                data-id="${m.id}"
+              >Edit</button>
+              <button
+                type="button"
+                class="btn-delete-menu fe-btn-danger fe-btn-sm"
+                data-id="${m.id}"
+                data-name="${UI.escape(m.name)}"
+              >Hapus</button>
+            </div>
           </td>
         </tr>`;
     });
@@ -168,12 +166,11 @@
     $tableBody.html(html);
   }
 
-  /* ── Render paginasi ────────────────────────────────────────────── */
   function renderPagination(data) {
-    const total   = data.total   || 0;
-    const page    = data.page    || 1;
+    const total   = data.total    || 0;
+    const page    = data.page     || 1;
     const perPage = data.per_page || 15;
-    const pages   = data.pages   || 1;
+    const pages   = data.pages    || 1;
 
     const from = Math.min((page - 1) * perPage + 1, total);
     const to   = Math.min(page * perPage, total);
@@ -181,27 +178,25 @@
 
     let btnsHtml = '';
 
-    // Tombol Prev
-    const prevDisabled = page <= 1 ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer';
-    btnsHtml += `<button type="button" class="page-btn h-8 px-3 rounded-full bg-surface text-xs font-medium text-ink hover:bg-neutral-200 transition-colors ${prevDisabled}" data-page="${page - 1}">← Prev</button>`;
+    const prevDisabled = page <= 1 ? 'opacity-40 pointer-events-none' : '';
+    btnsHtml += `<button type="button" class="page-btn fe-btn-secondary fe-btn-sm ${prevDisabled}" data-page="${page - 1}">Prev</button>`;
 
-    // Nomor halaman (tampil maks 5 di sekitar halaman aktif)
     const startPage = Math.max(1, page - 2);
     const endPage   = Math.min(pages, startPage + 4);
 
     for (let p = startPage; p <= endPage; p++) {
-      const active = p === page ? 'bg-black text-white' : 'bg-surface text-ink hover:bg-neutral-200';
-      btnsHtml += `<button type="button" class="page-btn h-8 w-8 rounded-full text-xs font-medium transition-colors ${active}" data-page="${p}">${p}</button>`;
+      const cls = p === page
+        ? 'fe-btn-primary fe-btn-sm w-8 px-0 font-mono'
+        : 'fe-btn-secondary fe-btn-sm w-8 px-0 font-mono';
+      btnsHtml += `<button type="button" class="page-btn ${cls}" data-page="${p}">${p}</button>`;
     }
 
-    // Tombol Next
-    const nextDisabled = page >= pages ? 'opacity-40 cursor-not-allowed pointer-events-none' : 'cursor-pointer';
-    btnsHtml += `<button type="button" class="page-btn h-8 px-3 rounded-full bg-surface text-xs font-medium text-ink hover:bg-neutral-200 transition-colors ${nextDisabled}" data-page="${page + 1}">Next →</button>`;
+    const nextDisabled = page >= pages ? 'opacity-40 pointer-events-none' : '';
+    btnsHtml += `<button type="button" class="page-btn fe-btn-secondary fe-btn-sm ${nextDisabled}" data-page="${page + 1}">Next</button>`;
 
     $pageBtns.html(btnsHtml);
   }
 
-  /* ── Event: Paginasi ────────────────────────────────────────────── */
   $pageBtns.on('click', '.page-btn', function () {
     const page = parseInt($(this).data('page'), 10);
     if (page >= 1) {
@@ -209,7 +204,6 @@
     }
   });
 
-  /* ── Event: Search dengan debounce 300ms ────────────────────────── */
   $search.on('input', function () {
     clearTimeout(searchTimeout);
     searchTimeout = setTimeout(function () {
@@ -217,15 +211,12 @@
     }, 300);
   });
 
-  /* ── Event: Filter Kategori ─────────────────────────────────────── */
   $filterCat.on('change', function () {
     loadMenus(1);
   });
 
-  /* ── Event: Retry ───────────────────────────────────────────────── */
   $('#btn-retry-menu').on('click', function () { loadMenus(currentPage); });
 
-  /* ── Event: Buka modal tambah ───────────────────────────────────── */
   function openAddModal() {
     clearFormErrors();
     $form[0].reset();
@@ -241,7 +232,6 @@
 
   $('#btn-add-menu, #btn-empty-add').on('click', function () { openAddModal(); });
 
-  /* ── Event: Buka modal edit ─────────────────────────────────────── */
   $(document).on('click', '.btn-edit-menu', function () {
     const id = $(this).data('id');
 
@@ -251,13 +241,11 @@
     $modalTitle.text('Edit Menu');
     $btnSave.text('Perbarui Menu');
 
-    // Reset preview foto
     $imgPreview.attr('src', placeholderSrc);
     $imgName.text('Memuat data...');
 
     UI.openModal('modal-menu-form');
 
-    // Muat detail menu dari server
     Api.get('api/menus/detail.php', { id: id })
       .then(function (res) {
         const m = res.data;
@@ -267,7 +255,6 @@
         $inputDesc.val(m.description || '');
         $inputAvail.prop('checked', m.is_available === true || m.is_available === 1);
 
-        // Preview foto
         if (m.image_url) {
           $imgPreview.attr('src', m.image_url);
           $imgName.text(m.image ? 'Foto terpasang — pilih untuk mengganti' : 'Belum ada foto');
@@ -282,12 +269,10 @@
       });
   });
 
-  /* ── Event: Preview foto baru ───────────────────────────────────── */
   $inputImage.on('change', function () {
     const file = this.files[0];
     if (!file) return;
 
-    // Validasi client-side
     const maxSize = 2 * 1024 * 1024;
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -313,7 +298,6 @@
     reader.readAsDataURL(file);
   });
 
-  /* ── Event: Submit form (Tambah / Edit) ─────────────────────────── */
   $form.on('submit', function (e) {
     e.preventDefault();
     clearFormErrors();
@@ -325,7 +309,6 @@
     const desc  = $.trim($inputDesc.val());
     let hasErr  = false;
 
-    // Validasi client-side
     if (!name) {
       showFieldError($inputName, 'error-menu-name', 'Nama menu wajib diisi.');
       hasErr = true;
@@ -361,17 +344,10 @@
 
     if (hasErr) return;
 
-    // Kirim sebagai FormData (multipart, mendukung file upload)
     const fd = new FormData($form[0]);
+    fd.set('is_available', $inputAvail.is(':checked') ? '1' : '0');
 
-    // Nilai checkbox is_available tidak terkirim bila tidak dicentang
-    if (!$inputAvail.is(':checked')) {
-      fd.set('is_available', '0');
-    } else {
-      fd.set('is_available', '1');
-    }
-
-    const isEdit  = id !== '';
+    const isEdit   = id !== '';
     const endpoint = isEdit ? 'api/menus/update.php' : 'api/menus/create.php';
 
     UI.setLoading($btnSave, true);
@@ -400,27 +376,30 @@
       });
   });
 
-  /* ── Event: Toggle ketersediaan langsung dari tabel ─────────────── */
   $(document).on('change', '.toggle-avail', function () {
-    const $toggle = $(this);
-    const menuId  = parseInt($toggle.data('id'), 10);
-    // Simpan state sebelum toggle untuk rollback bila gagal
+    const $toggle   = $(this);
+    const $row      = $toggle.closest('tr');
+    const menuId    = parseInt($toggle.data('id'), 10);
     const prevState = !$toggle.is(':checked');
 
     Api.post('api/menus/toggle.php', { id: menuId })
       .then(function (res) {
-        const newState = res.data && res.data.is_available;
+        const newState = !!(res.data && res.data.is_available);
         $toggle.prop('checked', newState);
+        const $label = $row.find('.menu-avail-label');
+        if (newState) {
+          $label.removeClass('fe-badge--neutral').addClass('fe-badge--success').text('Tersedia');
+        } else {
+          $label.removeClass('fe-badge--success').addClass('fe-badge--neutral').text('Habis');
+        }
         UI.toast('success', res.message || 'Status menu diperbarui.');
       })
       .catch(function (err) {
-        // Rollback state visual
         $toggle.prop('checked', prevState);
         UI.toast('error', err.message || 'Gagal mengubah status menu.');
       });
   });
 
-  /* ── Event: Hapus menu (soft delete, BR-13) ─────────────────────── */
   $(document).on('click', '.btn-delete-menu', function () {
     const id   = $(this).data('id');
     const name = $(this).data('name');
@@ -440,7 +419,5 @@
       });
   });
 
-  /* ── Muat data saat halaman pertama dibuka ──────────────────────── */
   loadMenus(1);
-
 })(jQuery);
