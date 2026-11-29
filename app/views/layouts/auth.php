@@ -10,6 +10,15 @@ $initial = strtoupper(mb_substr($appName, 0, 1));
 <!DOCTYPE html>
 <html lang="<?= e(current_lang()) ?>">
 <head>
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('foodease_admin_theme');
+        if (theme !== 'light' && theme !== 'dark') theme = 'dark';
+        document.documentElement.setAttribute('data-admin-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
   <?php require APP_PATH . '/views/partials/head.php'; ?>
 </head>
 <body class="fe-auth fe-admin-body min-h-screen font-sans antialiased">
@@ -42,6 +51,17 @@ $initial = strtoupper(mb_substr($appName, 0, 1));
     <main class="fe-auth-main relative">
       <div class="fixed top-4 right-4 z-40 flex items-center gap-2">
         <?= View::partial('lang-switcher', ['variant' => 'dark']) ?>
+        <button
+          type="button"
+          id="btn-admin-theme-toggle"
+          class="btn-admin-theme-toggle fe-admin-icon-btn h-9 w-9"
+          title="Beralih ke Mode Terang"
+          aria-label="Ganti tema tampilan"
+          aria-pressed="false"
+        >
+          <span class="icon-sun"><?= icon('sun', 'h-4 w-4') ?></span>
+          <span class="icon-moon"><?= icon('moon', 'h-4 w-4') ?></span>
+        </button>
       </div>
 
       <div class="fe-auth-card">

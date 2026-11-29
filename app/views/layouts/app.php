@@ -22,6 +22,9 @@ $userInitial   = strtoupper(mb_substr(trim($userName) !== '' ? $userName : 'A', 
   <script>
     (function () {
       try {
+        var theme = localStorage.getItem('foodease_admin_theme');
+        if (theme !== 'light' && theme !== 'dark') theme = 'dark';
+        document.documentElement.setAttribute('data-admin-theme', theme);
         if (window.innerWidth >= 1024 && localStorage.getItem('foodease_sidebar_collapsed') === '1') {
           document.documentElement.setAttribute('data-sidebar-collapsed', 'true');
         }
@@ -65,6 +68,18 @@ $userInitial   = strtoupper(mb_substr(trim($userName) !== '' ? $userName : 'A', 
 
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <?= View::partial('lang-switcher', ['variant' => 'dark']) ?>
+
+        <button
+          type="button"
+          id="btn-admin-theme-toggle"
+          class="btn-admin-theme-toggle fe-admin-icon-btn h-[38px] w-[38px]"
+          title="Beralih ke Mode Terang"
+          aria-label="Ganti tema tampilan"
+          aria-pressed="false"
+        >
+          <span class="icon-sun"><?= icon('sun', 'h-[17px] w-[17px]') ?></span>
+          <span class="icon-moon"><?= icon('moon', 'h-[17px] w-[17px]') ?></span>
+        </button>
 
         <div class="fe-admin-user-chip hidden md:inline-flex" title="<?= e($userName) ?> — <?= e($roleLabel) ?>">
           <span class="fe-admin-avatar" aria-hidden="true"><?= e($userInitial) ?></span>

@@ -45,10 +45,10 @@ $inputId = (string) ($inputId ?? $prefix . '-password');
       <span id="<?= e($prefix) ?>-strength-label" class="font-mono font-semibold text-subtle">-</span>
     </div>
     <div class="grid grid-cols-4 gap-1.5 h-1.5">
-      <div id="<?= e($prefix) ?>-bar-1" class="h-full rounded-full bg-white/[0.08] transition-colors"></div>
-      <div id="<?= e($prefix) ?>-bar-2" class="h-full rounded-full bg-white/[0.08] transition-colors"></div>
-      <div id="<?= e($prefix) ?>-bar-3" class="h-full rounded-full bg-white/[0.08] transition-colors"></div>
-      <div id="<?= e($prefix) ?>-bar-4" class="h-full rounded-full bg-white/[0.08] transition-colors"></div>
+      <div id="<?= e($prefix) ?>-bar-1" class="h-full rounded-full fe-progress-track transition-colors"></div>
+      <div id="<?= e($prefix) ?>-bar-2" class="h-full rounded-full fe-progress-track transition-colors"></div>
+      <div id="<?= e($prefix) ?>-bar-3" class="h-full rounded-full fe-progress-track transition-colors"></div>
+      <div id="<?= e($prefix) ?>-bar-4" class="h-full rounded-full fe-progress-track transition-colors"></div>
     </div>
   </div>
 
