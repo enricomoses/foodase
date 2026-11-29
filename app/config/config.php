@@ -34,5 +34,7 @@ return array_replace_recursive([
         'max_item_kind' => 30,
         'max_qty'       => 99,
         'code_prefix'   => 'FE',
+        'service_fee'   => (int) env('ORDER_SERVICE_FEE', 5000),
+        'tax_rate'      => (float) env('ORDER_TAX_RATE', 0.10),
     ],
 ], $local);

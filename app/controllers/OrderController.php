@@ -38,8 +38,11 @@ final class OrderController extends BaseController
             Session::set('my_order_codes', array_slice(array_values(array_unique($myCodes)), 0, 20));
 
             Response::json([
-                'order_code' => $result['order_code'],
-                'total'      => $result['total'],
+                'order_code'  => $result['order_code'],
+                'subtotal'    => $result['subtotal'],
+                'service_fee' => $result['service_fee'],
+                'tax'         => $result['tax'],
+                'total'       => $result['total'],
             ], 'Pesanan berhasil dibuat.', 201);
         }, method: 'POST', csrf: true);
     }
@@ -59,6 +62,9 @@ final class OrderController extends BaseController
             Response::json([
                 'order_id'      => $result['order_id'],
                 'order_code'    => $result['order_code'],
+                'subtotal'      => $result['subtotal'],
+                'service_fee'   => $result['service_fee'],
+                'tax'           => $result['tax'],
                 'total'         => $result['total'],
                 'customer_name' => trim((string) ($input['customer_name'] ?? '')),
                 'order_type'    => trim((string) ($input['order_type'] ?? '')),
@@ -89,7 +95,8 @@ final class OrderController extends BaseController
                 throw new NotFoundException('Pesanan tidak ditemukan.');
             }
 
-            $items = $this->formatItems(OrderDetail::byOrder((int) $order['id']), true);
+            $items     = $this->formatItems(OrderDetail::byOrder((int) $order['id']), true);
+            $breakdown = OrderService::resolveBreakdown($order, $items);
 
             Response::json([
                 'order_code'     => (string) $order['order_code'],
@@ -99,7 +106,10 @@ final class OrderController extends BaseController
                 'notes'          => $order['notes'] !== null ? (string) $order['notes'] : null,
                 'status'         => (string) $order['status'],
                 'payment_status' => (string) $order['payment_status'],
-                'total'          => (int) $order['total'],
+                'subtotal'       => $breakdown['subtotal'],
+                'service_fee'    => $breakdown['service_fee'],
+                'tax'            => $breakdown['tax'],
+                'total'          => $breakdown['total'],
                 'cancel_reason'  => $order['cancel_reason'] !== null ? (string) $order['cancel_reason'] : null,
                 'created_at'     => (string) $order['created_at'],
                 'updated_at'     => (string) $order['updated_at'],
@@ -220,7 +230,8 @@ final class OrderController extends BaseController
                 throw new NotFoundException('Pesanan tidak ditemukan.');
             }
 
-            $items = $this->formatItems(OrderDetail::byOrder((int) $order['id']), true);
+            $items     = $this->formatItems(OrderDetail::byOrder((int) $order['id']), true);
+            $breakdown = OrderService::resolveBreakdown($order, $items);
 
             Response::json([
                 'order' => [
@@ -233,7 +244,10 @@ final class OrderController extends BaseController
                     'source'            => (string) $order['source'],
                     'status'            => (string) $order['status'],
                     'payment_status'    => (string) $order['payment_status'],
-                    'total'             => (int) $order['total'],
+                    'subtotal'          => $breakdown['subtotal'],
+                    'service_fee'       => $breakdown['service_fee'],
+                    'tax'               => $breakdown['tax'],
+                    'total'             => $breakdown['total'],
                     'cancel_reason'     => $order['cancel_reason'] !== null ? (string) $order['cancel_reason'] : null,
                     'cancelled_by'      => isset($order['cancelled_by']) && $order['cancelled_by'] !== null ? (int) $order['cancelled_by'] : null,
                     'cancelled_by_name' => isset($order['cancelled_by_name']) && $order['cancelled_by_name'] !== null ? (string) $order['cancelled_by_name'] : null,

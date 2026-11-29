@@ -23,9 +23,98 @@ use PDOException;
 final class OrderService
 {
     /**
+     * Hitung rincian biaya pesanan sesuai standar industri F&B Indonesia (Tax on Service):
+     *   1. Subtotal    = jumlah harga seluruh item
+     *   2. Service Fee = biaya layanan tetap (default Rp 5.000, Rp 0 bila subtotal 0)
+     *   3. DPP         = Subtotal + Service Fee
+     *   4. PPN (10%)   = round(DPP * tax_rate)
+     *   5. Total       = DPP + PPN
+     *
+     * @return array{subtotal: int, service_fee: int, tax: int, total: int}
+     */
+    public static function calculateTotals(int $subtotal): array
+    {
+        $cleanSubtotal = max(0, $subtotal);
+        if ($cleanSubtotal === 0) {
+            return [
+                'subtotal'    => 0,
+                'service_fee' => 0,
+                'tax'         => 0,
+                'total'       => 0,
+            ];
+        }
+
+        $serviceFee  = max(0, (int) Config::get('order.service_fee', 5000));
+        $taxRate     = max(0.0, (float) Config::get('order.tax_rate', 0.10));
+        $taxableBase = $cleanSubtotal + $serviceFee;
+        $tax         = (int) round($taxableBase * $taxRate);
+        $total       = $taxableBase + $tax;
+
+        return [
+            'subtotal'    => $cleanSubtotal,
+            'service_fee' => $serviceFee,
+            'tax'         => $tax,
+            'total'       => $total,
+        ];
+    }
+
+    /**
+     * Ambil rincian biaya dari record order (memakai snapshot DB bila tersedia,
+     * atau fallback aman untuk pesanan lama / sebelum migrasi dijalankan).
+     *
+     * @param array<string, mixed> $order
+     * @param array<int, array<string, mixed>> $items
+     * @return array{subtotal: int, service_fee: int, tax: int, total: int}
+     */
+    public static function resolveBreakdown(array $order, array $items = []): array
+    {
+        $total = (int) ($order['total'] ?? 0);
+
+        if (array_key_exists('subtotal', $order) && array_key_exists('service_fee', $order) && array_key_exists('tax', $order)) {
+            $subtotal   = (int) $order['subtotal'];
+            $serviceFee = (int) $order['service_fee'];
+            $tax        = (int) $order['tax'];
+
+            if ($subtotal > 0 || $total === 0) {
+                return [
+                    'subtotal'    => $subtotal,
+                    'service_fee' => $serviceFee,
+                    'tax'         => $tax,
+                    'total'       => $total,
+                ];
+            }
+        }
+
+        $itemsSubtotal = 0;
+        foreach ($items as $item) {
+            $itemsSubtotal += (int) ($item['subtotal'] ?? ((int) ($item['price'] ?? 0) * (int) ($item['qty'] ?? 0)));
+        }
+
+        if ($itemsSubtotal > 0) {
+            $calculated = self::calculateTotals($itemsSubtotal);
+            if ($calculated['total'] === $total) {
+                return $calculated;
+            }
+            return [
+                'subtotal'    => $itemsSubtotal,
+                'service_fee' => 0,
+                'tax'         => max(0, $total - $itemsSubtotal),
+                'total'       => $total,
+            ];
+        }
+
+        return [
+            'subtotal'    => $total,
+            'service_fee' => 0,
+            'tax'         => 0,
+            'total'       => $total,
+        ];
+    }
+
+    /**
      * Buat pesanan baru secara atomik (dipakai oleh checkout online & POS kasir).
      *
-     * @return array{order_id: int, order_code: string, total: int}
+     * @return array{order_id: int, order_code: string, subtotal: int, service_fee: int, tax: int, total: int}
      */
     public static function create(
         array $input,
@@ -110,7 +199,7 @@ final class OrderService
         $menuIds   = array_keys($itemMap);
         $menusById = Menu::findByIds($menuIds);
         $validated = [];
-        $total     = 0;
+        $subtotal  = 0;
 
         foreach ($menuIds as $menuId) {
             $menu = $menusById[$menuId] ?? null;
@@ -126,19 +215,21 @@ final class OrderService
                 ]);
             }
 
-            $qty      = $itemMap[$menuId];
-            $price    = (int) $menu['price'];
-            $subtotal = $price * $qty;
-            $total   += $subtotal;
+            $qty          = $itemMap[$menuId];
+            $price        = (int) $menu['price'];
+            $lineSubtotal = $price * $qty;
+            $subtotal    += $lineSubtotal;
 
             $validated[] = [
                 'menu_id'   => $menuId,
                 'menu_name' => (string) $menu['name'],
                 'price'     => $price,
                 'qty'       => $qty,
-                'subtotal'  => $subtotal,
+                'subtotal'  => $lineSubtotal,
             ];
         }
+
+        $pricing = self::calculateTotals($subtotal);
 
         // Simpan pesanan + detail snapshot secara atomik (BR-11, BR-16)
         return Database::transaction(function (PDO $pdo) use (
@@ -148,7 +239,7 @@ final class OrderService
             $notes,
             $source,
             $createdBy,
-            $total,
+            $pricing,
             $validated
         ): array {
             $maxRetries = 3;
@@ -165,7 +256,10 @@ final class OrderService
                         'table_number'  => $tableNumber,
                         'notes'         => $notes,
                         'source'        => $source,
-                        'total'         => $total,
+                        'subtotal'      => $pricing['subtotal'],
+                        'service_fee'   => $pricing['service_fee'],
+                        'tax'           => $pricing['tax'],
+                        'total'         => $pricing['total'],
                         'created_by'    => $createdBy,
                     ], $pdo);
                     break;
@@ -193,9 +287,12 @@ final class OrderService
             }
 
             return [
-                'order_id'   => $orderId,
-                'order_code' => $orderCode,
-                'total'      => $total,
+                'order_id'    => $orderId,
+                'order_code'  => $orderCode,
+                'subtotal'    => $pricing['subtotal'],
+                'service_fee' => $pricing['service_fee'],
+                'tax'         => $pricing['tax'],
+                'total'       => $pricing['total'],
             ];
         });
     }

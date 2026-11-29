@@ -12,9 +12,57 @@ use PDO;
  */
 final class Order extends BaseModel
 {
+    private static ?bool $pricingColumnsAvailable = null;
+
+    /**
+     * Cek apakah kolom snapshot pricing (subtotal, service_fee, tax) sudah ada di tabel orders.
+     */
+    public static function hasPricingColumns(?PDO $pdo = null): bool
+    {
+        if (self::$pricingColumnsAvailable !== null) {
+            return self::$pricingColumnsAvailable;
+        }
+
+        $conn = self::db($pdo);
+        $stmt = $conn->query("SHOW COLUMNS FROM orders LIKE 'service_fee'");
+        self::$pricingColumnsAvailable = $stmt !== false && $stmt->fetch() !== false;
+
+        return self::$pricingColumnsAvailable;
+    }
+
     public static function create(array $data, ?PDO $pdo = null): int
     {
         $conn = self::db($pdo);
+
+        if (self::hasPricingColumns($conn)) {
+            $stmt = $conn->prepare(
+                'INSERT INTO orders
+                   (order_code, customer_name, order_type, table_number, notes, source,
+                    status, payment_status, subtotal, service_fee, tax, total, created_by)
+                 VALUES
+                   (:order_code, :customer_name, :order_type, :table_number, :notes, :source,
+                    \'pending\', \'unpaid\', :subtotal, :service_fee, :tax, :total, :created_by)'
+            );
+
+            $stmt->execute([
+                ':order_code'    => (string) $data['order_code'],
+                ':customer_name' => (string) $data['customer_name'],
+                ':order_type'    => (string) $data['order_type'],
+                ':table_number'  => isset($data['table_number']) && $data['table_number'] !== null
+                    ? (int) $data['table_number'] : null,
+                ':notes'         => isset($data['notes']) && $data['notes'] !== ''
+                    ? (string) $data['notes'] : null,
+                ':source'        => (string) ($data['source'] ?? 'online'),
+                ':subtotal'      => (int) ($data['subtotal'] ?? $data['total']),
+                ':service_fee'   => (int) ($data['service_fee'] ?? 0),
+                ':tax'           => (int) ($data['tax'] ?? 0),
+                ':total'         => (int) $data['total'],
+                ':created_by'    => isset($data['created_by']) ? (int) $data['created_by'] : null,
+            ]);
+
+            return (int) $conn->lastInsertId();
+        }
+
         $stmt = $conn->prepare(
             'INSERT INTO orders
                (order_code, customer_name, order_type, table_number, notes, source,
