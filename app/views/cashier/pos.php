@@ -7,110 +7,116 @@ declare(strict_types=1);
  */
 ?>
 
-<div id="cashier-pos-page" class="space-y-6">
+<div id="cashier-pos-page" class="space-y-6 lg:space-y-0 lg:flex lg:flex-col lg:gap-4 lg:flex-1 lg:min-h-0">
 
   <!-- Header Ringkas Halaman POS -->
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
     <div>
       <h1 class="text-2xl font-bold tracking-tight text-ink">Point of Sale (POS)</h1>
       <p class="text-xs text-subtle mt-0.5">Buat pesanan langsung pelanggan di kasir.</p>
     </div>
   </div>
 
-  <!-- Layout Dua Kolom: Kiri Menu & Pencarian, Kanan Panel Pesanan Sticky -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Layout Dua Kolom Independen: Kiri Menu Scrollable, Kanan Panel Pesanan Scrollable -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:items-stretch lg:flex-1 lg:min-h-0">
 
     <!-- ── KOLOM KIRI (Menu & Pencarian) ────────────────────────── -->
-    <div class="lg:col-span-7 xl:col-span-8 space-y-4 min-w-0">
+    <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4 min-w-0 lg:h-full lg:min-h-0">
 
-      <!-- Kolom Pencarian Menu (Debounce 300 ms) -->
-      <div class="relative w-full">
-        <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-subtle pointer-events-none">
-          <?= icon('search', 'h-4 w-4') ?>
-        </span>
-        <input
-          type="search"
-          id="pos-search-input"
-          placeholder="Cari makanan atau minuman..."
-          class="h-11 w-full rounded-full bg-surface pl-10 pr-10 text-sm text-ink placeholder-subtle border border-transparent focus:bg-white focus:border-ink focus:outline-none transition-colors"
-          autocomplete="off"
-        >
-        <button
-          type="button"
-          id="pos-search-clear"
-          class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-subtle hover:text-ink cursor-pointer"
-          title="Hapus pencarian"
-        >
-          <?= icon('close', 'h-4 w-4') ?>
-        </button>
-      </div>
-
-      <!-- Baris Chip Kategori (Scroll horizontal tanpa scrollbar) -->
-      <div class="overflow-x-auto no-scrollbar py-1">
-        <div id="pos-category-chips" class="flex items-center gap-2">
+      <!-- Kontrol Pencarian & Kategori (Tetap terlihat saat daftar menu di-scroll) -->
+      <div class="shrink-0 space-y-3">
+        <!-- Kolom Pencarian Menu (Debounce 300 ms) -->
+        <div class="relative w-full">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-subtle pointer-events-none">
+            <?= icon('search', 'h-4 w-4') ?>
+          </span>
+          <input
+            type="search"
+            id="pos-search-input"
+            placeholder="Cari makanan atau minuman..."
+            class="h-11 w-full rounded-full bg-surface pl-10 pr-10 text-sm text-ink placeholder-subtle border border-transparent focus:bg-white focus:border-ink focus:outline-none transition-colors"
+            autocomplete="off"
+          >
           <button
             type="button"
-            class="pos-cat-chip h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-colors bg-black text-white cursor-pointer"
-            data-category-id=""
+            id="pos-search-clear"
+            class="hidden absolute inset-y-0 right-0 flex items-center pr-3 text-subtle hover:text-ink cursor-pointer"
+            title="Hapus pencarian"
           >
-            Semua
+            <?= icon('close', 'h-4 w-4') ?>
           </button>
-          <!-- Chip kategori lainnya dimuat secara dinamis oleh pos.js -->
         </div>
-      </div>
 
-      <!-- State Loading (Skeleton Loader) -->
-      <div id="pos-menu-loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-        <?php for ($i = 0; $i < 6; $i++): ?>
-          <div class="h-28 rounded-xl border border-line bg-surface/50 p-3 flex justify-between gap-3 animate-pulse">
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-28 bg-line rounded"></div>
-              <div class="h-3 w-16 bg-line rounded"></div>
-              <div class="h-3 w-36 bg-line/60 rounded"></div>
-            </div>
-            <div class="w-20 h-20 bg-line rounded-lg shrink-0"></div>
+        <!-- Baris Chip Kategori (Scroll horizontal tanpa scrollbar) -->
+        <div class="overflow-x-auto no-scrollbar py-1">
+          <div id="pos-category-chips" class="flex items-center gap-2">
+            <button
+              type="button"
+              class="pos-cat-chip h-9 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-colors bg-black text-white cursor-pointer"
+              data-category-id=""
+            >
+              Semua
+            </button>
+            <!-- Chip kategori lainnya dimuat secara dinamis oleh pos.js -->
           </div>
-        <?php endfor; ?>
-      </div>
-
-      <!-- State Error -->
-      <div id="pos-menu-error" class="hidden py-16 text-center rounded-xl border border-line bg-white">
-        <p class="text-sm font-medium text-danger" id="pos-menu-error-message">Gagal memuat katalog menu.</p>
-        <button
-          type="button"
-          id="pos-btn-retry-menu"
-          class="mt-3 h-9 px-4 rounded-full bg-surface text-ink text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
-        >
-          Coba Lagi
-        </button>
-      </div>
-
-      <!-- State Kosong -->
-      <div id="pos-menu-empty" class="hidden py-16 text-center rounded-xl border border-line bg-white">
-        <div class="mx-auto w-12 h-12 rounded-full bg-surface flex items-center justify-center text-subtle mb-3">
-          <?= icon('search', 'h-6 w-6') ?>
         </div>
-        <h3 class="text-sm font-bold text-ink">Menu tidak ditemukan</h3>
-        <p class="mt-1 text-xs text-subtle" id="pos-menu-empty-message">Coba ubah kata kunci pencarian atau kategori lain.</p>
-        <button
-          type="button"
-          id="pos-btn-reset-filter"
-          class="mt-4 h-9 px-4 rounded-full bg-black text-white text-xs font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
-        >
-          Tampilkan Semua
-        </button>
       </div>
 
-      <!-- Grid Menu Ringkas (Klik menambah 1 item) -->
-      <div id="pos-menu-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-        <!-- Kartu menu dirender secara dinamis oleh pos.js -->
+      <!-- Area Scroll Independen Khusus Daftar Kartu Menu -->
+      <div id="pos-menu-scroll" class="pos-scroll-pane lg:flex-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:pb-2">
+        <!-- State Loading (Skeleton Loader) -->
+        <div id="pos-menu-loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          <?php for ($i = 0; $i < 6; $i++): ?>
+            <div class="h-28 rounded-xl border border-line bg-surface/50 p-3 flex justify-between gap-3 animate-pulse">
+              <div class="flex-1 space-y-2">
+                <div class="h-4 w-28 bg-line rounded"></div>
+                <div class="h-3 w-16 bg-line rounded"></div>
+                <div class="h-3 w-36 bg-line/60 rounded"></div>
+              </div>
+              <div class="w-20 h-20 bg-line rounded-lg shrink-0"></div>
+            </div>
+          <?php endfor; ?>
+        </div>
+
+        <!-- State Error -->
+        <div id="pos-menu-error" class="hidden py-16 text-center rounded-xl border border-line bg-white">
+          <p class="text-sm font-medium text-danger" id="pos-menu-error-message">Gagal memuat katalog menu.</p>
+          <button
+            type="button"
+            id="pos-btn-retry-menu"
+            class="mt-3 h-9 px-4 rounded-full bg-surface text-ink text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
+          >
+            Coba Lagi
+          </button>
+        </div>
+
+        <!-- State Kosong -->
+        <div id="pos-menu-empty" class="hidden py-16 text-center rounded-xl border border-line bg-white">
+          <div class="mx-auto w-12 h-12 rounded-full bg-surface flex items-center justify-center text-subtle mb-3">
+            <?= icon('search', 'h-6 w-6') ?>
+          </div>
+          <h3 class="text-sm font-bold text-ink">Menu tidak ditemukan</h3>
+          <p class="mt-1 text-xs text-subtle" id="pos-menu-empty-message">Coba ubah kata kunci pencarian atau kategori lain.</p>
+          <button
+            type="button"
+            id="pos-btn-reset-filter"
+            class="mt-4 h-9 px-4 rounded-full bg-black text-white text-xs font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
+          >
+            Tampilkan Semua
+          </button>
+        </div>
+
+        <!-- Grid Menu Ringkas (Klik menambah 1 item) -->
+        <div id="pos-menu-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          <!-- Kartu menu dirender secara dinamis oleh pos.js -->
+        </div>
       </div>
 
     </div>
 
-    <!-- ── KOLOM KANAN (Panel Pesanan Sticky / Stay) ────────────────────── -->
-    <div class="lg:col-span-5 xl:col-span-4 sticky top-0 self-start z-10">
-      <div id="pos-order-panel" class="border border-line rounded-xl bg-white shadow-sm flex flex-col max-h-[calc(100vh-5.5rem)] overflow-hidden">
+    <!-- ── KOLOM KANAN (Panel Pesanan Independen) ────────────────────── -->
+    <div class="lg:col-span-5 xl:col-span-4 lg:h-full lg:min-h-0 flex flex-col">
+      <div id="pos-order-panel" class="border border-line rounded-xl bg-white shadow-sm flex flex-col max-h-[calc(100vh-5.5rem)] lg:max-h-none lg:h-full overflow-hidden">
 
         <!-- Header Panel Pesanan -->
         <div class="px-5 py-4 border-b border-line flex items-center justify-between shrink-0 bg-white">
@@ -128,7 +134,7 @@ declare(strict_types=1);
         </div>
 
         <!-- Body Scrollable: Form Pelanggan + Item Terpilih (agar Header & Footer selalu terlihat) -->
-        <div class="flex-1 min-h-0 overflow-y-auto divide-y divide-line">
+        <div class="pos-scroll-pane flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-line">
 
         <!-- Form Pelanggan & Detail Pesanan -->
         <div class="px-5 py-4 space-y-3.5 bg-white">
