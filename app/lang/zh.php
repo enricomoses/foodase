@@ -47,6 +47,8 @@ return [
     'cart_btn_explore' => '去逛逛菜单',
     'cart_summary_title' => '订单明细',
     'cart_subtotal' => '商品小计',
+    'cart_service_fee' => '服务费',
+    'cart_tax' => '增值税 (10%)',
     'cart_total' => '实付总额',
     'cart_btn_checkout' => '去结账',
     'cart_btn_clear' => '清空',

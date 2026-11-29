@@ -31,7 +31,10 @@ $(function () {
   }
 
   const PLACEHOLDER = 'assets/img/placeholder-menu.svg';
-  const MAX_TABLE   = parseInt($('#checkout-page').data('max-table'), 10) || 30;
+  const $pageEl     = $('#checkout-page');
+  const MAX_TABLE   = parseInt($pageEl.data('max-table'), 10) || 30;
+  const SERVICE_FEE = parseInt($pageEl.data('service-fee'), 10);
+  const TAX_RATE    = parseFloat($pageEl.data('tax-rate'));
 
   /* ============================================================
      STATE
@@ -150,10 +153,18 @@ $(function () {
       $itemsEl.append($row);
     });
 
+    const pricing = window.Fmt.calculateTotals(
+      total,
+      isNaN(SERVICE_FEE) ? 5000 : SERVICE_FEE,
+      isNaN(TAX_RATE) ? 0.10 : TAX_RATE
+    );
+
     $itemsEl.removeClass('hidden');
     $('#checkout-cart-total').removeClass('hidden');
-    $('#checkout-subtotal-amount').text(formatRupiah(total));
-    $('#checkout-total-amount').text(formatRupiah(total));
+    $('#checkout-subtotal-amount').text(formatRupiah(pricing.subtotal));
+    $('#checkout-service-fee-amount').text(formatRupiah(pricing.service_fee));
+    $('#checkout-tax-amount').text(formatRupiah(pricing.tax));
+    $('#checkout-total-amount').text(formatRupiah(pricing.total));
     $('#checkout-item-count-badge').text(totalQty + ' ' + t('history_items', 'item'));
 
     if (hasUnavail) {

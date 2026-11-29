@@ -5,10 +5,12 @@ declare(strict_types=1);
  * View Halaman Checkout Pelanggan — FooDase.
  * FR-CHK-01..04, selaras dengan sistem desain Dark Editorial FooDase.
  */
-$maxTable = (int) ($max_table ?? 30);
+$maxTable   = (int) ($max_table ?? 30);
+$serviceFee = (int) ($service_fee ?? 5000);
+$taxRate    = (float) ($tax_rate ?? 0.10);
 ?>
 
-<div id="checkout-page" class="w-full max-w-[1180px] mx-auto" data-max-table="<?= e((string) $maxTable) ?>">
+<div id="checkout-page" class="w-full max-w-[1180px] mx-auto" data-max-table="<?= e((string) $maxTable) ?>" data-service-fee="<?= e((string) $serviceFee) ?>" data-tax-rate="<?= e((string) $taxRate) ?>">
 
   <!-- ==================== FORM CHECKOUT ==================== -->
   <div id="checkout-form-section">
@@ -338,6 +340,14 @@ $maxTable = (int) ($max_table ?? 30);
             <div class="flex items-center justify-between text-xs sm:text-sm">
               <span class="text-subtle" data-i18n="cart_subtotal"><?= e(__('cart_subtotal')) ?></span>
               <span id="checkout-subtotal-amount" class="font-mono font-semibold text-ink tabular-nums">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-subtle" data-i18n="cart_service_fee"><?= e(__('cart_service_fee')) ?></span>
+              <span id="checkout-service-fee-amount" class="font-mono font-semibold text-ink tabular-nums">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <span class="text-subtle" data-i18n="cart_tax"><?= e(__('cart_tax')) ?></span>
+              <span id="checkout-tax-amount" class="font-mono font-semibold text-ink tabular-nums">Rp 0</span>
             </div>
 
             <div class="flex items-baseline justify-between pt-3 border-t border-white/10">

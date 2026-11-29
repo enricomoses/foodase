@@ -233,12 +233,14 @@ $(function () {
       }
     });
 
-    const formattedTotal = formatRupiah(subtotal);
+    const pricing = window.Fmt.calculateTotals(subtotal);
     const itemUnit = t('history_items', 'item');
     const qtyLabel = totalQty + ' ' + itemUnit;
 
-    $('#cart-subtotal').text(formattedTotal);
-    $('#cart-total').text(formattedTotal);
+    $('#cart-subtotal').text(formatRupiah(pricing.subtotal));
+    $('#cart-service-fee').text(formatRupiah(pricing.service_fee));
+    $('#cart-tax').text(formatRupiah(pricing.tax));
+    $('#cart-total').text(formatRupiah(pricing.total));
     $('#cart-item-count-badge, #cart-summary-qty').text(qtyLabel);
 
     const $btnCheckout = $('#btn-checkout');

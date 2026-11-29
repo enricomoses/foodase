@@ -68,6 +68,29 @@ window.Fmt = (function () {
       return 'Rp '.concat(num.toLocaleString('id-ID'));
     },
 
+    /**
+     * Hitung rincian biaya sesuai standar industri F&B Indonesia (Tax on Service):
+     *   DPP   = subtotal + serviceFee
+     *   PPN   = round(DPP * taxRate)
+     *   Total = DPP + PPN
+     */
+    calculateTotals: function (subtotal, serviceFee, taxRate) {
+      const cleanSubtotal = Math.max(0, Math.round(Number(subtotal) || 0));
+      if (cleanSubtotal === 0) {
+        return { subtotal: 0, service_fee: 0, tax: 0, total: 0 };
+      }
+      const fee = serviceFee !== undefined ? Math.max(0, Math.round(Number(serviceFee) || 0)) : 5000;
+      const rate = taxRate !== undefined ? Math.max(0, Number(taxRate) || 0) : 0.10;
+      const taxableBase = cleanSubtotal + fee;
+      const tax = Math.round(taxableBase * rate);
+      return {
+        subtotal: cleanSubtotal,
+        service_fee: fee,
+        tax: tax,
+        total: taxableBase + tax
+      };
+    },
+
     datetime: function (str) {
       if (!str) return '-';
       const d = (str instanceof Date) ? str : new Date(str.replace(/-/g, '/'));

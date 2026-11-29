@@ -139,6 +139,14 @@ declare(strict_types=1);
               <span class="text-subtle" data-i18n="cart_subtotal"><?= e(__('cart_subtotal')) ?></span>
               <span id="cart-subtotal" class="font-mono font-semibold text-ink tabular-nums">Rp 0</span>
             </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-subtle" data-i18n="cart_service_fee"><?= e(__('cart_service_fee')) ?></span>
+              <span id="cart-service-fee" class="font-mono font-semibold text-ink tabular-nums">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-subtle" data-i18n="cart_tax"><?= e(__('cart_tax')) ?></span>
+              <span id="cart-tax" class="font-mono font-semibold text-ink tabular-nums">Rp 0</span>
+            </div>
           </div>
 
           <div class="flex items-baseline justify-between pt-4 pb-6">

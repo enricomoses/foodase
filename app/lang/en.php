@@ -47,6 +47,8 @@ return [
     'cart_btn_explore' => 'Explore Menu',
     'cart_summary_title' => 'Order Summary',
     'cart_subtotal' => 'Subtotal',
+    'cart_service_fee' => 'Service Fee',
+    'cart_tax' => 'VAT (10%)',
     'cart_total' => 'Total Payment',
     'cart_btn_checkout' => 'Proceed to Checkout',
     'cart_btn_clear' => 'Clear Cart',

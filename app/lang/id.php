@@ -47,6 +47,8 @@ return [
     'cart_btn_explore' => 'Jelajahi Menu',
     'cart_summary_title' => 'Ringkasan Pesanan',
     'cart_subtotal' => 'Subtotal',
+    'cart_service_fee' => 'Biaya Layanan',
+    'cart_tax' => 'PPN (10%)',
     'cart_total' => 'Total Pembayaran',
     'cart_btn_checkout' => 'Lanjut Pembayaran',
     'cart_btn_clear' => 'Kosongkan',
