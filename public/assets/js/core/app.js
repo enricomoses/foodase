@@ -118,7 +118,35 @@
     var $btnCollapse = $('#btn-sidebar-collapse');
     var $btnMobileOpen = $('#btn-sidebar-mobile-open');
     var $btnMobileClose = $('#btn-sidebar-mobile-close');
+    var $profileWrap = $('#sidebar-profile');
+    var $btnProfile = $('#btn-sidebar-profile');
+    var $profileMenu = $('#sidebar-profile-menu');
     var $tooltip = null;
+
+    function isProfileMenuOpen() {
+      return $profileWrap.length > 0 && $profileWrap.hasClass('is-open');
+    }
+
+    function openProfileMenu() {
+      if (!$profileWrap.length || !$profileMenu.length) return;
+      hideRailTooltip();
+      $profileWrap.addClass('is-open');
+      $btnProfile.attr('aria-expanded', 'true');
+      $profileMenu.removeAttr('hidden');
+      requestAnimationFrame(function () {
+        $profileMenu.addClass('is-visible');
+      });
+    }
+
+    function closeProfileMenu(returnFocus) {
+      if (!isProfileMenuOpen()) return;
+      $profileWrap.removeClass('is-open');
+      $btnProfile.attr('aria-expanded', 'false');
+      $profileMenu.removeClass('is-visible').attr('hidden', 'hidden');
+      if (returnFocus) {
+        $btnProfile.trigger('focus');
+      }
+    }
 
     function isDesktop() {
       return window.innerWidth >= 1024;
@@ -146,6 +174,7 @@
       } catch (e) {}
       syncCollapseAria();
       hideRailTooltip();
+      closeProfileMenu(false);
       document.dispatchEvent(new CustomEvent('sidebar:toggle', { detail: { collapsed: collapsed } }));
     }
 
@@ -157,6 +186,7 @@
     }
 
     function closeMobileDrawer() {
+      closeProfileMenu(false);
       $sidebar.removeClass('is-mobile-open');
       $backdrop.removeClass('is-open');
       $btnMobileOpen.attr('aria-expanded', 'false');
@@ -231,17 +261,44 @@
       closeMobileDrawer();
     });
 
-    $(document).on('keydown.adminSidebar', function (e) {
-      if (e.key === 'Escape' && $sidebar.hasClass('is-mobile-open')) {
-        closeMobileDrawer();
+    $btnProfile.on('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (isProfileMenuOpen()) {
+        closeProfileMenu(false);
+      } else {
+        openProfileMenu();
       }
     });
 
-    $sidebar.on('mouseenter focusin', '.fe-nav-item, .fe-sidebar-store-link', function () {
+    $(document).on('click.sidebarProfile', function (e) {
+      if (isProfileMenuOpen() && !$(e.target).closest('#sidebar-profile').length) {
+        closeProfileMenu(false);
+      }
+    });
+
+    $profileMenu.on('click', '[data-action="logout"]', function () {
+      closeProfileMenu(false);
+    });
+
+    $(document).on('keydown.adminSidebar', function (e) {
+      if (e.key === 'Escape') {
+        if (isProfileMenuOpen()) {
+          closeProfileMenu(true);
+          return;
+        }
+        if ($sidebar.hasClass('is-mobile-open')) {
+          closeMobileDrawer();
+        }
+      }
+    });
+
+    $sidebar.on('mouseenter focusin', '.fe-nav-item, .fe-sidebar-profile-trigger', function () {
+      if ($(this).is($btnProfile) && isProfileMenuOpen()) return;
       showRailTooltip(this);
     });
 
-    $sidebar.on('mouseleave focusout', '.fe-nav-item, .fe-sidebar-store-link', function () {
+    $sidebar.on('mouseleave focusout', '.fe-nav-item, .fe-sidebar-profile-trigger', function () {
       hideRailTooltip();
     });
 
@@ -249,6 +306,7 @@
 
     $(window).on('resize.adminSidebar', function () {
       hideRailTooltip();
+      closeProfileMenu(false);
       if (isDesktop() && $sidebar.hasClass('is-mobile-open')) {
         closeMobileDrawer();
       }

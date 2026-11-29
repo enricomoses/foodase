@@ -39,6 +39,8 @@ if (!function_exists('icon')) {
                 return $svgBase . '<polyline points="9 18 15 12 9 6"></polyline></svg>';
             case 'chevron-left':
                 return $svgBase . '<polyline points="15 18 9 12 15 6"></polyline></svg>';
+            case 'chevrons-up-down':
+                return $svgBase . '<path d="M7 15l5 5 5-5"></path><path d="M7 9l5-5 5 5"></path></svg>';
             case 'printer':
                 return $svgBase . '<polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>';
             case 'dashboard':

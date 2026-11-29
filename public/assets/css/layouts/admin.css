@@ -185,54 +185,22 @@ html.dark .fe-admin-sidebar {
 .fe-sidebar-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
     min-width: 0;
+    line-height: 1;
     text-decoration: none;
     color: var(--fe-fg);
 }
 
-.fe-sidebar-brand-mark {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background-color: var(--fe-accent);
-    color: #FFFFFF;
-    font-family: var(--fe-font-display);
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: -0.02em;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.fe-sidebar-brand-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.15;
-    transition: opacity 0.16s ease;
-}
-
 .fe-sidebar-brand-name {
-    font-family: var(--fe-font-display);
-    font-weight: 700;
-    font-size: 15px;
-    letter-spacing: -0.02em;
+    display: block;
+    font-family: var(--fe-font-brand);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.01em;
     color: var(--fe-fg);
     white-space: nowrap;
-}
-
-.fe-sidebar-brand-sub {
-    font-family: "JetBrains Mono", ui-monospace, monospace;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fe-muted);
-    margin-top: 1px;
-    white-space: nowrap;
+    transform: translateY(1px);
 }
 
 .fe-sidebar-toggle-btn {
@@ -353,29 +321,201 @@ aside.fe-admin-sidebar nav a.fe-nav-item.is-active .fe-nav-icon {
     flex-direction: column;
     gap: 6px;
     flex-shrink: 0;
+    position: relative;
 }
 
-.fe-sidebar-store-link {
+/* Sidebar User Profile & Popover Menu */
+.fe-sidebar-profile {
+    position: relative;
+}
+
+.fe-sidebar-profile-trigger {
+    width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
-    min-height: 38px;
-    padding: 0 11px;
-    border-radius: 9px;
-    border: 1px solid var(--fe-admin-border);
-    background-color: rgba(255, 255, 255, 0.02);
-    color: #BCBCB6;
-    font-size: 12.5px;
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    min-height: 48px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--fe-fg);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.fe-sidebar-store-link:hover {
+.fe-sidebar-profile-trigger:hover,
+.fe-sidebar-profile.is-open .fe-sidebar-profile-trigger {
     background-color: rgba(255, 255, 255, 0.06);
     border-color: var(--fe-admin-border-strong);
+}
+
+.fe-sidebar-profile-trigger:focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+}
+
+.fe-sidebar-profile-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    background-color: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(37, 99, 235, 0.36);
+    color: #93C5FD;
+    font-family: var(--fe-font-display);
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.fe-sidebar-profile-avatar--lg {
+    width: 38px;
+    height: 38px;
+    font-size: 13.5px;
+}
+
+.fe-sidebar-profile-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.25;
+}
+
+.fe-sidebar-profile-name {
+    font-size: 13px;
+    font-weight: 600;
     color: var(--fe-fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fe-sidebar-profile-sub {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: #888882;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fe-sidebar-profile-chevron {
+    color: #787872;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: color 0.16s ease;
+}
+
+.fe-sidebar-profile-trigger:hover .fe-sidebar-profile-chevron,
+.fe-sidebar-profile.is-open .fe-sidebar-profile-chevron {
+    color: var(--fe-fg);
+}
+
+.fe-sidebar-profile-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 85;
+    border-radius: 12px;
+    background-color: #1A1A16;
+    border: 1px solid var(--fe-admin-border-strong);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.fe-sidebar-profile-menu.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.fe-profile-menu-header {
+    padding: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.fe-profile-menu-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fe-fg);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fe-profile-menu-handle {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: #8E8E87;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fe-profile-role-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 6px;
+    padding: 2px 9px;
+    border-radius: 9999px;
+    background-color: rgba(37, 99, 235, 0.16);
+    border: 1px solid rgba(37, 99, 235, 0.36);
+    color: #93C5FD;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.fe-profile-menu-divider {
+    height: 1px;
+    background-color: var(--fe-admin-border);
+}
+
+.fe-profile-menu-actions {
+    padding: 6px;
+}
+
+.fe-profile-menu-item {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.fe-profile-menu-item--danger {
+    color: #F87171;
+}
+
+.fe-profile-menu-item--danger:hover,
+.fe-profile-menu-item--danger:focus-visible {
+    background-color: rgba(239, 68, 68, 0.12);
+    color: #FCA5A5;
+    outline: none;
 }
 
 /* Desktop Collapsed Rail Behavior */
@@ -389,10 +529,10 @@ aside.fe-admin-sidebar nav a.fe-nav-item.is-active .fe-nav-icon {
         display: none;
     }
 
-    html[data-sidebar-collapsed="true"] .fe-sidebar-brand-text,
     html[data-sidebar-collapsed="true"] .fe-nav-label,
     html[data-sidebar-collapsed="true"] .fe-nav-group-label,
-    html[data-sidebar-collapsed="true"] .fe-sidebar-ext-arrow,
+    html[data-sidebar-collapsed="true"] .fe-sidebar-profile-meta,
+    html[data-sidebar-collapsed="true"] .fe-sidebar-profile-chevron,
     html[data-sidebar-collapsed="true"] .fe-sidebar-version {
         display: none;
     }
@@ -416,12 +556,25 @@ aside.fe-admin-sidebar nav a.fe-nav-item.is-active .fe-nav-icon {
     }
 
     html[data-sidebar-collapsed="true"] .fe-nav-item,
-    html[data-sidebar-collapsed="true"] .fe-sidebar-store-link {
+    html[data-sidebar-collapsed="true"] .fe-sidebar-profile-trigger {
         justify-content: center;
         padding: 0;
         width: 44px;
         height: 44px;
+        min-height: 44px;
         margin: 0 auto;
+    }
+
+    html[data-sidebar-collapsed="true"] .fe-sidebar-profile-menu {
+        left: calc(100% + 12px);
+        right: auto;
+        bottom: 0;
+        width: 244px;
+        transform: translateX(-6px);
+    }
+
+    html[data-sidebar-collapsed="true"] .fe-sidebar-profile-menu.is-visible {
+        transform: translateX(0);
     }
 
     html[data-sidebar-collapsed="true"] .fe-nav-item[data-tooltip]::after,
@@ -548,6 +701,30 @@ html.dark .fe-admin-header {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+}
+
+.fe-admin-store-btn {
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 10px;
+    background-color: var(--fe-admin-card);
+    border: 1px solid var(--fe-admin-border);
+    color: #BCBCB6;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.fe-admin-store-btn:hover {
+    background-color: var(--fe-admin-elevated);
+    border-color: var(--fe-admin-border-strong);
+    color: var(--fe-fg);
 }
 
 .fe-admin-logout-btn {
@@ -1115,6 +1292,51 @@ html.dark .fe-admin-modal-panel {
 @media (min-width: 1024px) {
     .fe-admin-main {
         padding: 28px 32px 56px;
+    }
+
+    .fe-admin-main.fe-admin-main--locked {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 32px 20px;
+    }
+}
+
+/* Independent scroll panes (e.g. POS dual-pane layout) */
+.pos-scroll-pane {
+    overscroll-behavior: contain;
+}
+
+/* WebKit / Chromium (Chrome, Edge, Safari): thin pill scrollbar without up/down arrows */
+.pos-scroll-pane::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.pos-scroll-pane::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.pos-scroll-pane::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.pos-scroll-pane::-webkit-scrollbar-thumb {
+    background-color: rgba(128, 128, 128, 0.35);
+    border-radius: 9999px;
+}
+
+.pos-scroll-pane::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(128, 128, 128, 0.55);
+}
+
+/* Firefox fallback (scoped so it does not override ::-webkit-scrollbar in Chrome 121+) */
+@supports not selector(::-webkit-scrollbar) {
+    .pos-scroll-pane {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
     }
 }
 

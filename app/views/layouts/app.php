@@ -13,7 +13,14 @@ $role          = (string) (Auth::role() ?? 'cashier');
 $userName      = (string) ($authUser['name'] ?? ($role === 'admin' ? 'Administrator' : 'Kasir'));
 $roleLabel     = $role === 'admin' ? 'Administrator' : 'Kasir';
 $workspaceName = $role === 'admin' ? 'Panel Admin' : 'Panel Kasir';
+$workspaceHome = $role === 'admin' ? 'admin/' : 'cashier/';
 $fallbackTitle = $workspaceName;
+$breadcrumbItems = is_array($breadcrumbs ?? null) && !empty($breadcrumbs)
+    ? $breadcrumbs
+    : [
+        ['label' => $workspaceName, 'url' => url($workspaceHome)],
+        ['label' => (string) ($title ?? $fallbackTitle)],
+    ];
 $userInitial   = strtoupper(mb_substr(trim($userName) !== '' ? $userName : 'A', 0, 1));
 $layoutStyles  = [
     'css/layouts/admin.css',
@@ -60,16 +67,37 @@ $layoutStyles  = [
           <?= icon('menu', 'h-5 w-5') ?>
         </button>
 
-        <div class="min-w-0">
-          <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-subtle">
-            <span><?= e($workspaceName) ?></span>
-            <span class="opacity-40">/</span>
-            <span class="text-[#BCBCB6] truncate"><?= e($title ?? $fallbackTitle) ?></span>
-          </div>
-          <h1 class="font-ui text-base sm:text-lg font-bold tracking-tight text-ink truncate leading-tight">
-            <?= e($title ?? $fallbackTitle) ?>
-          </h1>
-        </div>
+        <nav aria-label="Breadcrumb" class="min-w-0">
+          <ol class="flex items-center gap-1.5 font-ui text-sm sm:text-base leading-tight text-subtle min-w-0">
+            <?php
+            $lastIndex = count($breadcrumbItems) - 1;
+            foreach ($breadcrumbItems as $index => $crumb):
+                $isLast = $index === $lastIndex;
+                $crumbLabel = (string) ($crumb['label'] ?? '');
+                $crumbUrl = isset($crumb['url']) && is_string($crumb['url']) ? $crumb['url'] : '';
+            ?>
+              <?php if ($index > 0): ?>
+                <li aria-hidden="true" class="flex items-center text-subtle/50 shrink-0">
+                  <?= icon('chevron-right', 'h-4 w-4') ?>
+                </li>
+              <?php endif; ?>
+              <?php if (!$isLast && $crumbUrl !== ''): ?>
+                <li class="shrink-0">
+                  <a
+                    href="<?= e($crumbUrl) ?>"
+                    class="inline-flex items-center font-medium text-subtle hover:text-ink transition-colors rounded px-1 -mx-1 py-0.5 focus-visible:outline-none focus-visible:underline"
+                  ><?= e($crumbLabel) ?></a>
+                </li>
+              <?php else: ?>
+                <li class="min-w-0" aria-current="page">
+                  <h1 class="font-bold tracking-tight text-ink truncate">
+                    <?= e($crumbLabel) ?>
+                  </h1>
+                </li>
+              <?php endif; ?>
+            <?php endforeach; ?>
+          </ol>
+        </nav>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -87,31 +115,22 @@ $layoutStyles  = [
           <span class="icon-moon"><?= icon('moon', 'h-[17px] w-[17px]') ?></span>
         </button>
 
-        <div class="fe-admin-user-chip hidden md:inline-flex" title="<?= e($userName) ?> — <?= e($roleLabel) ?>">
-          <span class="fe-admin-avatar" aria-hidden="true"><?= e($userInitial) ?></span>
-          <div class="flex flex-col leading-tight pr-1">
-            <span class="text-xs font-semibold text-ink max-w-[130px] truncate"><?= e($userName) ?></span>
-            <span class="text-[10px] font-mono uppercase tracking-wider text-subtle"><?= e($roleLabel) ?></span>
-          </div>
-        </div>
-
-        <form id="form-logout" action="<?= e(url('logout.php')) ?>" method="POST" class="inline">
-          <?= csrf_field() ?>
-          <button
-            type="button"
-            id="btn-header-logout"
-            class="fe-admin-logout-btn"
-            title="<?= e(__('nav_logout')) ?>"
-          >
-            <?= icon('logout', 'h-4 w-4 shrink-0') ?>
-            <span class="hidden sm:inline" data-i18n="nav_logout"><?= e(__('nav_logout')) ?></span>
-          </button>
-        </form>
+        <a
+          href="<?= e(url()) ?>"
+          class="fe-admin-store-btn"
+          title="Lihat Katalog Publik"
+          aria-label="Lihat Katalog Publik"
+        >
+          <?= icon('store', 'h-4 w-4 shrink-0') ?>
+          <span class="hidden sm:inline">Katalog Publik</span>
+          <?= icon('arrow-up-right', 'h-3.5 w-3.5 shrink-0 opacity-60 hidden sm:inline') ?>
+        </a>
       </div>
     </header>
 
-    <main class="fe-admin-main">
-      <div class="mx-auto w-full max-w-[1380px]">
+    <?php $isLockedViewport = !empty($lockViewport); ?>
+    <main class="fe-admin-main<?= $isLockedViewport ? ' fe-admin-main--locked' : '' ?>">
+      <div class="mx-auto w-full max-w-[1380px]<?= $isLockedViewport ? ' lg:flex-1 lg:min-h-0 lg:flex lg:flex-col' : '' ?>">
         <?= $content ?? '' ?>
       </div>
     </main>

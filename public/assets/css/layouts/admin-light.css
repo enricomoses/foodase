@@ -61,7 +61,6 @@ html[data-admin-theme="light"] .fe-sidebar-brand-name {
     color: #131311;
 }
 
-html[data-admin-theme="light"] .fe-sidebar-brand-sub,
 html[data-admin-theme="light"] .fe-nav-group-label,
 html[data-admin-theme="light"] .fe-sidebar-version {
     color: #787872 !important;
@@ -104,16 +103,58 @@ html[data-admin-theme="light"] aside.fe-admin-sidebar nav a.fe-nav-item.is-activ
     color: #2563EB;
 }
 
-html[data-admin-theme="light"] .fe-sidebar-store-link {
-    background-color: #F8F8F6;
+html[data-admin-theme="light"] .fe-sidebar-profile-trigger:hover,
+html[data-admin-theme="light"] .fe-sidebar-profile.is-open .fe-sidebar-profile-trigger {
+    background-color: #F3F3EF;
     border-color: #E5E5E0;
-    color: #4C4C47;
 }
 
-html[data-admin-theme="light"] .fe-sidebar-store-link:hover {
-    background-color: #F0F0EC;
-    border-color: #D4D4CE;
+html[data-admin-theme="light"] .fe-sidebar-profile-avatar {
+    background-color: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #1D4ED8;
+}
+
+html[data-admin-theme="light"] .fe-sidebar-profile-name,
+html[data-admin-theme="light"] .fe-profile-menu-name {
     color: #131311;
+}
+
+html[data-admin-theme="light"] .fe-sidebar-profile-sub,
+html[data-admin-theme="light"] .fe-profile-menu-handle,
+html[data-admin-theme="light"] .fe-sidebar-profile-chevron {
+    color: #6E6E68;
+}
+
+html[data-admin-theme="light"] .fe-sidebar-profile-trigger:hover .fe-sidebar-profile-chevron,
+html[data-admin-theme="light"] .fe-sidebar-profile.is-open .fe-sidebar-profile-chevron {
+    color: #131311;
+}
+
+html[data-admin-theme="light"] .fe-sidebar-profile-menu {
+    background-color: #FFFFFF;
+    border-color: #E5E5E0;
+    box-shadow: 0 16px 40px -12px rgba(19, 19, 17, 0.18);
+}
+
+html[data-admin-theme="light"] .fe-profile-role-badge {
+    background-color: #EFF6FF;
+    border-color: #BFDBFE;
+    color: #1D4ED8;
+}
+
+html[data-admin-theme="light"] .fe-profile-menu-divider {
+    background-color: #EAEAE5;
+}
+
+html[data-admin-theme="light"] .fe-profile-menu-item--danger {
+    color: #DC2626;
+}
+
+html[data-admin-theme="light"] .fe-profile-menu-item--danger:hover,
+html[data-admin-theme="light"] .fe-profile-menu-item--danger:focus-visible {
+    background-color: #FEF2F2;
+    color: #B91C1C;
 }
 
 @media (min-width: 1024px) {
@@ -131,13 +172,15 @@ html[data-admin-theme="light"] .fe-admin-header {
 
 html[data-admin-theme="light"] .fe-admin-icon-btn,
 html[data-admin-theme="light"] .fe-admin-user-chip,
+html[data-admin-theme="light"] .fe-admin-store-btn,
 html[data-admin-theme="light"] .fe-admin-logout-btn {
     background-color: #FFFFFF;
     border-color: #E5E5E0;
     color: #4C4C47;
 }
 
-html[data-admin-theme="light"] .fe-admin-icon-btn:hover {
+html[data-admin-theme="light"] .fe-admin-icon-btn:hover,
+html[data-admin-theme="light"] .fe-admin-store-btn:hover {
     background-color: #F3F3EF;
     border-color: #D4D4CE;
     color: #131311;

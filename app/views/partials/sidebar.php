@@ -5,10 +5,16 @@ use App\Core\Auth;
 use App\Core\Config;
 
 $currentRole = (string) (Auth::role() ?? 'cashier');
+$authUser    = Auth::user() ?? [];
+$userName    = trim((string) ($authUser['name'] ?? ($currentRole === 'admin' ? 'Administrator' : 'Kasir')));
+$userHandle  = trim((string) ($authUser['username'] ?? ''));
+$roleLabel   = $currentRole === 'admin' ? 'Administrator' : 'Kasir';
+$nameParts   = preg_split('/\s+/', $userName !== '' ? $userName : 'A') ?: ['A'];
+$userInitial = count($nameParts) >= 2
+    ? strtoupper(mb_substr($nameParts[0], 0, 1) . mb_substr($nameParts[1], 0, 1))
+    : strtoupper(mb_substr($nameParts[0], 0, 1));
 $active      = (string) ($activeMenu ?? '');
 $appName     = (string) Config::get('app.name', 'FooDase');
-$initial     = strtoupper(mb_substr($appName, 0, 1));
-$roleSub     = $currentRole === 'admin' ? 'Admin Console' : 'Cashier POS';
 
 if ($currentRole === 'admin') {
     $navGroups = [
@@ -57,12 +63,8 @@ if ($currentRole === 'admin') {
 <aside id="admin-sidebar" class="fe-admin-sidebar h-screen" aria-label="Navigasi utama">
   <!-- Brand & Collapse Controls -->
   <div class="fe-sidebar-header">
-    <a href="<?= e($currentRole === 'admin' ? url('admin/index.php') : url('cashier/index.php')) ?>" class="fe-sidebar-brand">
-      <span class="fe-sidebar-brand-mark"><?= e($initial) ?></span>
-      <span class="fe-sidebar-brand-text">
-        <span class="fe-sidebar-brand-name"><?= e($appName) ?></span>
-        <span class="fe-sidebar-brand-sub"><?= e($roleSub) ?></span>
-      </span>
+    <a href="<?= e($currentRole === 'admin' ? url('admin/index.php') : url('cashier/index.php')) ?>" class="fe-sidebar-brand" aria-label="<?= e($appName) ?>">
+      <span class="fe-sidebar-brand-name"><?= e($appName) ?></span>
     </a>
 
     <!-- Collapse Toggle (Desktop lg+) -->
@@ -111,21 +113,64 @@ if ($currentRole === 'admin') {
     <?php endforeach; ?>
   </nav>
 
-  <!-- Sidebar Footer -->
+  <!-- Sidebar Footer: User Profile & Account Menu -->
   <div class="fe-sidebar-footer">
-    <a
-      href="<?= e(url()) ?>"
-      class="fe-sidebar-store-link"
-      data-nav-tooltip="Lihat Katalog Publik"
-      title="Lihat Katalog Publik"
-    >
-      <span class="fe-nav-icon"><?= icon('store', 'h-[17px] w-[17px]') ?></span>
-      <span class="fe-nav-label">Katalog Publik</span>
-      <span class="fe-sidebar-ext-arrow text-subtle shrink-0"><?= icon('arrow-up-right', 'h-3.5 w-3.5') ?></span>
-    </a>
-    <div class="fe-sidebar-version flex items-center justify-between px-2 pt-1 text-[10.5px] font-mono text-[#6E6E68]">
-      <span><?= e($appName) ?></span>
-      <span>v1.0</span>
+    <div id="sidebar-profile" class="fe-sidebar-profile">
+      <button
+        type="button"
+        id="btn-sidebar-profile"
+        class="fe-sidebar-profile-trigger"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="sidebar-profile-menu"
+        data-nav-tooltip="<?= e($userName) ?> (<?= e($roleLabel) ?>)"
+        title="<?= e($userName) ?> — <?= e($roleLabel) ?>"
+      >
+        <span class="fe-sidebar-profile-avatar" aria-hidden="true"><?= e($userInitial) ?></span>
+        <span class="fe-sidebar-profile-meta">
+          <span class="fe-sidebar-profile-name"><?= e($userName) ?></span>
+          <span class="fe-sidebar-profile-sub"><?= e($userHandle !== '' ? '@' . $userHandle : $roleLabel) ?></span>
+        </span>
+        <span class="fe-sidebar-profile-chevron" aria-hidden="true"><?= icon('chevrons-up-down', 'h-4 w-4') ?></span>
+      </button>
+
+      <!-- Popover Menu -->
+      <div
+        id="sidebar-profile-menu"
+        class="fe-sidebar-profile-menu"
+        role="menu"
+        aria-labelledby="btn-sidebar-profile"
+        hidden
+      >
+        <div class="fe-profile-menu-header">
+          <span class="fe-sidebar-profile-avatar fe-sidebar-profile-avatar--lg" aria-hidden="true"><?= e($userInitial) ?></span>
+          <div class="min-w-0 flex-1">
+            <p class="fe-profile-menu-name"><?= e($userName) ?></p>
+            <?php if ($userHandle !== ''): ?>
+              <p class="fe-profile-menu-handle">@<?= e($userHandle) ?></p>
+            <?php endif; ?>
+            <span class="fe-profile-role-badge"><?= e($roleLabel) ?></span>
+          </div>
+        </div>
+
+        <div class="fe-profile-menu-divider" role="separator"></div>
+
+        <div class="fe-profile-menu-actions">
+          <form id="form-logout" action="<?= e(url('logout.php')) ?>" method="POST" class="w-full">
+            <?= csrf_field() ?>
+            <button
+              type="button"
+              id="btn-sidebar-logout"
+              role="menuitem"
+              data-action="logout"
+              class="fe-profile-menu-item fe-profile-menu-item--danger"
+            >
+              <?= icon('logout', 'h-4 w-4 shrink-0') ?>
+              <span data-i18n="nav_logout"><?= e(__('nav_logout')) ?></span>
+            </button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
 </aside>
