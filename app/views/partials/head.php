@@ -8,8 +8,23 @@ $appName   = (string) Config::get('app.name', 'FooDase');
 $pageTitle = isset($title) && $title !== ''
     ? e($title) . ' — ' . e($appName)
     : e($appName);
-$cssFile = PUBLIC_PATH . '/assets/css/app.css';
-$cssVer  = is_file($cssFile) ? (string) filemtime($cssFile) : '1';
+
+/**
+ * Modular CSS Loader (ITCSS Order: base -> components -> layouts -> pages).
+ * Menggunakan parallel <link> tags (bukan @import) agar tidak membuat waterfall request.
+ */
+$coreStyles = [
+    'css/base/tokens.css',
+    'css/base/reset.css',
+    'css/base/tailwind-bridge.css',
+    'css/components/feedback.css',
+];
+$resolvedLayoutStyles = is_array($layoutStyles ?? null) ? $layoutStyles : [];
+$resolvedPageStyles   = is_array($styles ?? null) ? $styles : [];
+$stylesheets = array_values(array_unique(array_filter(
+    array_merge($coreStyles, $resolvedLayoutStyles, $resolvedPageStyles),
+    static fn ($item): bool => is_string($item) && $item !== ''
+)));
 $i18nPayload = json_encode([
     'lang'         => current_lang(),
     'translations' => I18n::all(),
@@ -104,4 +119,9 @@ $i18nPayload = json_encode([
 </script>
 
 <script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>?v=<?= e($cssVer) ?>">
+<?php foreach ($stylesheets as $sheet):
+    $sheetPath = PUBLIC_PATH . '/assets/' . ltrim($sheet, '/');
+    $sheetVer  = is_file($sheetPath) ? (string) filemtime($sheetPath) : '1';
+?>
+<link rel="stylesheet" href="<?= e(asset($sheet)) ?>?v=<?= e($sheetVer) ?>">
+<?php endforeach; ?>

@@ -1,0 +1,104 @@
+/* ==========================================================================
+   PAGES / AUTH — Staff Login & Auth Split Layout
+   ========================================================================== */
+
+.fe-auth {
+    background-color: var(--fe-bg) !important;
+    color: var(--fe-fg) !important;
+}
+
+.fe-auth-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 100svh;
+}
+
+@media (min-width: 1024px) {
+    .fe-auth-shell { grid-template-columns: 1.05fr 1fr; }
+}
+
+.fe-auth-aside {
+    position: relative;
+    display: none;
+    overflow: hidden;
+    background-color: #0A0705;
+    border-right: 1px solid var(--fe-line);
+}
+
+@media (min-width: 1024px) {
+    .fe-auth-aside { display: flex; flex-direction: column; justify-content: space-between; }
+}
+
+.fe-auth-aside::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(180deg, rgba(10, 7, 5, 0.58) 0%, rgba(10, 7, 5, 0.25) 45%, rgba(10, 7, 5, 0.92) 100%),
+        url("../../img/hero/panel-1.jpg");
+    background-size: cover;
+    background-position: center;
+    opacity: 0.85;
+}
+
+.fe-auth-aside > * { position: relative; z-index: 2; }
+
+.fe-auth-aside .fe-auth-quote {
+    font-family: var(--fe-font-display);
+    text-transform: uppercase;
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: #F6EFE6;
+    font-size: clamp(2.6rem, 4.6vw, 4.6rem);
+}
+
+.fe-auth-aside .fe-auth-quote span { color: var(--fe-accent); }
+
+.fe-auth-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 5.5rem 1.25rem 3rem;
+    background:
+        radial-gradient(ellipse 80% 60% at 70% 0%, rgba(var(--fe-accent-rgb), 0.08) 0%, rgba(0, 0, 0, 0) 60%),
+        var(--fe-bg);
+}
+
+.fe-auth-card {
+    width: 100%;
+    max-width: 28rem;
+    margin: 0 auto;
+    background-color: var(--fe-surface) !important;
+    border: 1px solid var(--fe-line) !important;
+    border-radius: 1.25rem;
+    padding: 2rem;
+    box-shadow: var(--fe-shadow);
+}
+
+.fe-auth-card h1,
+.fe-auth-card h2 {
+    font-family: var(--fe-font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+}
+
+/* Auth page kicker (zero AI slop dot) */
+.fe-auth-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #93C5FD;
+}
+
+.fe-auth-kicker::before {
+    content: "";
+    width: 24px;
+    height: 1px;
+    background-color: var(--fe-accent);
+}

@@ -1,0 +1,130 @@
+/* ==========================================================================
+   BASE / TOKENS — Design Tokens, Brand Tiles & Scrollbar Variables
+   ========================================================================== */
+
+/* ── Tokens ── */
+:root {
+    --fe-bg: #131311;
+    --fe-bg-rgb: 19, 19, 17;
+    --fe-bg-2: #1A1A17;
+    --fe-surface: #1E1E1A;
+    --fe-surface-rgb: 30, 30, 26;
+    --fe-surface-2: #252521;
+    --fe-surface-2-rgb: 37, 37, 33;
+    --fe-elevated: #2D2D28;
+    --fe-fg: #FBFBFA;
+    --fe-fg-soft: #BCBCB6;
+    --fe-muted: #93938D;
+    --fe-line: #343430;
+    --fe-line-rgb: 52, 52, 48;
+    --fe-accent: #2563EB;
+    --fe-accent-rgb: 37, 99, 235;
+    --fe-accent-strong: #1D4ED8;
+    --fe-accent-soft: #1E293B;
+    --fe-accent-contrast: #FFFFFF;
+    --fe-success: #157F4B;
+    --fe-success-soft: #132B1E;
+    --fe-danger: #EF4444;
+    --fe-danger-rgb: 239, 68, 68;
+    --fe-danger-soft: #381212;
+    --fe-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+    --fe-shadow-sm: 0 14px 36px -22px rgba(0, 0, 0, 0.85);
+    --fe-font-display: "Inter Tight", system-ui, -apple-system, sans-serif;
+    --azure-100: #DBEAFE;
+    --azure-200: #BFDBFE;
+    --azure-300: #93C5FD;
+    --azure-500: #2563EB;
+    --azure-600: #1D4ED8;
+    --azure-700: #1E40AF;
+    --lp-blue-soft: #93C5FD;
+    --lp-nav-bg: rgba(14, 14, 12, 0.65);
+    --lp-nav-bg-solid: rgba(10, 10, 8, 0.92);
+}
+
+html.dark {
+    --fe-bg: #131311;
+    --fe-bg-rgb: 19, 19, 17;
+    --fe-bg-2: #1A1A17;
+    --fe-surface: #1E1E1A;
+    --fe-surface-rgb: 30, 30, 26;
+    --fe-surface-2: #252521;
+    --fe-surface-2-rgb: 37, 37, 33;
+    --fe-elevated: #2D2D28;
+    --fe-fg: #FBFBFA;
+    --fe-fg-soft: #BCBCB6;
+    --fe-muted: #93938D;
+    --fe-line: #343430;
+    --fe-line-rgb: 52, 52, 48;
+    --fe-accent: #2563EB;
+    --fe-accent-rgb: 37, 99, 235;
+    --fe-accent-strong: #1D4ED8;
+    --fe-accent-soft: #141738;
+    --fe-accent-contrast: #FFFFFF;
+    --fe-success: #157F4B;
+    --fe-success-soft: #132B1E;
+    --fe-danger: #FF0000;
+    --fe-danger-rgb: 255, 0, 0;
+    --fe-danger-soft: #381212;
+    --fe-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
+    --fe-shadow-sm: 0 14px 36px -22px rgba(0, 0, 0, 0.85);
+    --lp-nav-bg: rgba(14, 14, 12, 0.62);
+    --lp-nav-bg-solid: rgba(10, 10, 8, 0.86);
+}
+
+/* ── Kualitas Gambar Super Tajam (Crisp on Zoom & Retina) ── */
+img {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: auto;
+}
+.menu-card img, .fe-menu-card img {
+    will-change: transform;
+    transform: translateZ(0);
+}
+
+/* ── Brand Book Signature Tile & Wordmark ── */
+.tile-n, .tile-k {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--azure-500);
+    color: #fff;
+    font-family: var(--fe-font-display);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.02em;
+    flex: 0 0 auto;
+    box-shadow: 0 2px 6px rgba(0, 14, 233, 0.28);
+}
+.wordmark {
+    font-family: var(--fe-font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--fe-fg);
+}
+
+/* ── Scrollbar ── */
+
+:root {
+    --sb-size: 6px;
+    --sb-root-track: #FFFFFF;
+    --sb-track: transparent;
+    --sb-thumb: rgba(19, 19, 17, 0.24);
+    --sb-thumb-hover: rgba(19, 19, 17, 0.42);
+    --sb-thumb-active: rgba(19, 19, 17, 0.60);
+}
+
+html.dark,
+html:has(body.page-immersive),
+.page-immersive {
+    --sb-root-track: #131311;
+    --sb-thumb: rgba(251, 251, 250, 0.28);
+    --sb-thumb-hover: rgba(251, 251, 250, 0.48);
+    --sb-thumb-active: rgba(251, 251, 250, 0.68);
+}
+
+html:has(body.page-immersive) {
+    background-color: #131311;
+    color-scheme: dark;
+}

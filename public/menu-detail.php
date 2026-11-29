@@ -33,5 +33,6 @@ echo View::render('customer/menu-detail', [
     'canonicalUrl'    => menu_url((string) $menu['slug']),
     'menu'            => $menu,
     'relatedMenus'    => $relatedMenus,
+    'styles'          => ['css/pages/menu.css'],
     'scripts'         => ['js/pages/menu-detail.js'],
 ], 'public');

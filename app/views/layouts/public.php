@@ -4,7 +4,8 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\View;
 
-$appName = (string) Config::get('app.name', 'FooDase');
+$appName      = (string) Config::get('app.name', 'FooDase');
+$layoutStyles = ['css/layouts/public.css'];
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(current_lang()) ?>">

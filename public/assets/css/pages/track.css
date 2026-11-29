@@ -1,0 +1,315 @@
+/* ==========================================================================
+   PAGES / TRACK — Live Order Tracking (/track.php)
+   ========================================================================== */
+
+#track-page .track-toolbar-btn {
+    background-color: var(--fe-surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--fe-fg-soft);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+#track-page .track-toolbar-btn:hover:not(:disabled) {
+    background-color: var(--fe-elevated);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: var(--fe-fg);
+}
+#track-page .track-toolbar-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+#track-page .track-card {
+    background-color: var(--fe-surface);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 60px -36px rgba(0, 0, 0, 0.85);
+}
+#track-page .track-error-card {
+    border-color: rgba(239, 68, 68, 0.28);
+}
+
+#track-page .track-pill-btn {
+    background-color: var(--fe-surface);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--fe-fg-soft);
+    text-decoration: none;
+}
+#track-page .track-pill-btn:hover {
+    background-color: var(--fe-elevated);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: var(--fe-fg);
+}
+
+#track-page .track-icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(37, 99, 235, 0.32);
+    color: #93C5FD;
+}
+
+#track-page .track-input {
+    background-color: #161613 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: var(--fe-fg) !important;
+}
+#track-page .track-input:hover {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+#track-page .track-input:focus {
+    background-color: #1A1A16 !important;
+    border-color: var(--fe-accent) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18) !important;
+}
+
+#track-page .track-guide-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(37, 99, 235, 0.32);
+    color: #93C5FD;
+    flex-shrink: 0;
+}
+
+/* Live Updates Pill */
+#track-page .track-live-pill {
+    background-color: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    color: #6EE7B7;
+}
+#track-page .track-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: #34D399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Order Code Ticket Box */
+#track-page .track-code-box {
+    background-color: #161613;
+    border: 1px dashed rgba(37, 99, 235, 0.42);
+}
+#track-page .track-copy-btn {
+    background-color: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    color: #93C5FD;
+}
+#track-page .track-copy-btn:hover {
+    background-color: rgba(37, 99, 235, 0.24);
+    border-color: rgba(37, 99, 235, 0.6);
+    color: #FFFFFF;
+}
+
+/* Progress Bar 4 Segmen */
+#track-page .track-prog-bar {
+    height: 6px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+#track-page .track-prog-bar.is-active {
+    background-color: var(--fe-accent);
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.45);
+}
+#track-page .track-prog-bar.is-ready {
+    background-color: #10B981;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+}
+
+/* Meta Tiles & Notes */
+#track-page .track-meta-tile,
+#track-page .track-notes-box {
+    background-color: #171714;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Items Summary */
+#track-page .track-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    color: #93C5FD;
+    line-height: 1.2;
+}
+#track-page .track-items-scroll {
+    max-height: 360px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+#track-page .track-item-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    object-fit: cover;
+    background-color: var(--fe-surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+#track-page .track-item-qty-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background-color: var(--fe-accent);
+    color: #FFFFFF;
+    border: 2px solid var(--fe-surface);
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+#track-page .track-item-total {
+    color: #93C5FD;
+}
+
+/* Semantic Status & Payment Badges (Crisp Architectural Dark Editorial — tanpa dot/pill glow) */
+#track-page .track-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+#track-page .track-status-badge--pending {
+    background-color: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.24);
+    color: #FBBF24;
+}
+#track-page .track-status-badge--processing {
+    background-color: rgba(59, 130, 246, 0.12);
+    border-color: rgba(96, 165, 250, 0.26);
+    color: #93C5FD;
+}
+#track-page .track-status-badge--ready {
+    background-color: rgba(16, 185, 129, 0.12);
+    border-color: rgba(52, 211, 153, 0.26);
+    color: #6EE7B7;
+}
+#track-page .track-status-badge--completed {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #D4D4CE;
+}
+#track-page .track-status-badge--cancelled {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: rgba(248, 113, 113, 0.24);
+    color: #FCA5A5;
+}
+
+#track-page .track-pay-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    border: 1px solid transparent;
+}
+#track-page .track-pay-badge--unpaid {
+    background-color: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.22);
+    color: #FBBF24;
+}
+#track-page .track-pay-badge--paid {
+    background-color: rgba(16, 185, 129, 0.1);
+    border-color: rgba(52, 211, 153, 0.24);
+    color: #34D399;
+}
+#track-page .track-pay-badge--void {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: rgba(248, 113, 113, 0.22);
+    color: #F87171;
+}
+
+/* Skeletons */
+#track-page .track-skeleton {
+    background-color: var(--fe-surface-2);
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+#track-page .track-skeleton-soft {
+    background-color: var(--fe-elevated);
+    animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+/* Ghost button consistency */
+#track-page .lp-btn.ghost {
+    color: var(--fe-fg) !important;
+    border-color: var(--fe-line) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+#track-page .lp-btn.ghost:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Modal Cari Kode Pesanan (Overlay tanpa mengubah tinggi halaman) */
+#track-page .track-search-modal .track-search-backdrop {
+    animation: track-modal-fade 0.18s ease-out both;
+}
+#track-page .track-search-modal .track-search-panel {
+    background-color: var(--fe-surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 32px 80px -24px rgba(0, 0, 0, 0.92);
+    animation: track-modal-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#track-page .track-modal-close {
+    background-color: transparent;
+    border: 1px solid transparent;
+}
+#track-page .track-modal-close:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: var(--fe-fg);
+}
+#track-page .track-modal-close:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+@keyframes track-modal-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes track-modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #track-page .track-search-modal .track-search-backdrop,
+    #track-page .track-search-modal .track-search-panel {
+        animation: none;
+    }
+}

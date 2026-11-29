@@ -4,8 +4,13 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\View;
 
-$appName = (string) Config::get('app.name', 'FooDase');
-$initial = strtoupper(mb_substr($appName, 0, 1));
+$appName      = (string) Config::get('app.name', 'FooDase');
+$initial      = strtoupper(mb_substr($appName, 0, 1));
+$layoutStyles = [
+    'css/layouts/admin.css',
+    'css/pages/auth.css',
+    'css/layouts/admin-light.css',
+];
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(current_lang()) ?>">

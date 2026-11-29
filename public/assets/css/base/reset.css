@@ -1,0 +1,181 @@
+/* ==========================================================================
+   BASE / RESET — Document Base, Typography, Scrollbar, Focus, Dark & Print
+   ========================================================================== */
+
+/* ── Base ── */
+html {
+    background-color: #FFFFFF;
+    color-scheme: light;
+}
+html.dark {
+    background-color: #131311;
+    color-scheme: dark;
+}
+
+html body:not(.page-immersive) {
+    background-color: var(--fe-bg) !important;
+    color: var(--fe-fg) !important;
+}
+
+html body.page-immersive {
+    background-color: transparent !important;
+    background: transparent !important;
+    color: var(--fe-fg) !important;
+}
+
+body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+    background: var(--fe-accent);
+    color: var(--fe-accent-contrast);
+}
+
+/* ── Tipografi display ── */
+.font-display {
+    font-family: var(--fe-font-display);
+    font-stretch: condensed;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.92;
+}
+
+.fe-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--fe-accent);
+}
+
+.fe-eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: var(--fe-accent);
+}
+
+@media screen {
+    /* Chromium, Safari, Edge, WebView */
+    ::-webkit-scrollbar {
+        width: var(--sb-size);
+        height: var(--sb-size);
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--sb-track);
+    }
+
+    html::-webkit-scrollbar-track {
+        background: var(--sb-root-track);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background-color: var(--sb-thumb);
+        border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background-color: var(--sb-thumb-hover);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+        background-color: var(--sb-thumb-active);
+    }
+
+    ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+
+    /* Firefox (fallback agar Chromium tetap memakai ::-webkit-scrollbar) */
+    @supports not selector(::-webkit-scrollbar) {
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--sb-thumb) var(--sb-track);
+        }
+
+        html {
+            scrollbar-color: var(--sb-thumb) var(--sb-root-track);
+        }
+    }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Floating label ── */
+.floating-group { position: relative; }
+.floating-input { padding-top: 1.25rem !important; padding-bottom: 0.35rem !important; }
+.floating-label {
+    position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    pointer-events: none; transition: all 0.15s; color: var(--fe-muted);
+    font-size: 0.875rem; line-height: 1;
+}
+.floating-input:focus ~ .floating-label,
+.floating-input:not(:placeholder-shown) ~ .floating-label,
+.floating-input.has-value ~ .floating-label {
+    top: 0.55rem; transform: translateY(0);
+    font-size: 0.6875rem; font-weight: 700; color: var(--fe-accent);
+}
+
+/* ── Modal → bottom sheet di mobile ── */
+@media (max-width: 639px) {
+    .modal-sheet-container { align-items: flex-end !important; padding: 0 !important; }
+    .modal-sheet-card {
+        width: 100% !important; max-width: 100% !important;
+        border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;
+        border-top-left-radius: 1.25rem !important; border-top-right-radius: 1.25rem !important;
+        max-height: 90vh; overflow-y: auto;
+    }
+}
+
+/* ── Chart canvas ── */
+.revenue-chart-wrap { position: relative; width: 100%; height: 200px; overflow: hidden; }
+.revenue-chart-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+
+/* Fokus aksesibel */
+:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   PRINT STRUK KASIR TERMAL 80 MM
+   ========================================================================== */
+@media print {
+    @page { margin: 0; size: 80mm auto; }
+    html, body {
+        width: 80mm; margin: 0; padding: 4mm;
+        background: #ffffff !important; color: #000000 !important;
+        font-family: monospace; font-size: 11px;
+    }
+    .no-print { display: none !important; }
+}
+
+
+/* ==========================================================================
+   DARK MODE (Bersih berbasis class html.dark — tanpa JS MutationObserver)
+   ========================================================================== */
+html.dark body:not(.page-immersive) { background-color: #111111 !important; color: #f3f3f3 !important; }
+html.dark aside,
+html.dark header { background-color: #161616 !important; border-color: #2a2a2a !important; }
+html.dark footer:not(.lp-foot) { background-color: #161616 !important; border-color: #2a2a2a !important; color: #909090 !important; }
+html.dark main:not(.p-0) { background-color: #111111 !important; }
+html.dark .bg-white:not(#menu-catalog-page):not(#menu-catalog-page *):not(#menu-detail-page):not(#menu-detail-page *) { background-color: #161616 !important; color: #f3f3f3 !important; }
+html.dark .bg-surface:not(#menu-catalog-page *):not(#menu-detail-page *) { background-color: #1e1e1e !important; color: #e0e0e0 !important; }
+html.dark .border-line:not(#menu-catalog-page *):not(#menu-detail-page *) { border-color: #2a2a2a !important; }
+html.dark .text-ink:not(#menu-catalog-page *):not(#menu-detail-page *) { color: #f3f3f3 !important; }
+html.dark .text-subtle:not(#menu-catalog-page *):not(#menu-detail-page *) { color: #909090 !important; }
+html.dark input:not([type=checkbox]):not([type=radio]):not(#global-search-input):not(#mobile-search-input),
+html.dark select,
+html.dark textarea { background-color: #1e1e1e !important; border-color: #333333 !important; color: #f3f3f3 !important; }
+html.dark thead tr,
+html.dark tfoot tr { background-color: #181818 !important; }
+html.dark .btn-theme-toggle { background-color: #2a2a2a !important; color: #aaaaaa !important; border-color: #333333 !important; }
+html.dark .btn-theme-toggle:hover { background-color: #383838 !important; color: #ffffff !important; }

@@ -7,5 +7,6 @@ use App\Core\View;
 
 echo View::render('customer/history', [
     'title'   => 'Riwayat Pesanan',
+    'styles'  => ['css/pages/orders.css'],
     'scripts' => ['js/pages/history.js?v=8'],
 ], 'public');

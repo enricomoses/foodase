@@ -1,0 +1,47 @@
+/* ==========================================================================
+   PAGES / CART — Shopping Cart Page (/cart.php)
+   ========================================================================== */
+
+.cart-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px solid rgba(37, 99, 235, 0.35);
+    color: #93C5FD;
+    line-height: 1.2;
+}
+
+.cart-clear-btn {
+    background: transparent !important;
+    border-color: rgba(239, 68, 68, 0.32) !important;
+}
+.cart-clear-btn:hover {
+    background: rgba(239, 68, 68, 0.12) !important;
+    border-color: rgba(239, 68, 68, 0.65) !important;
+}
+
+.cart-item-card:not(.is-unavailable):hover {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    transform: translateY(-1px);
+}
+
+.cart-item-card .cart-line-total {
+    color: #93C5FD !important;
+}
+
+.cart-summary-card,
+.cart-empty-card {
+    box-shadow: 0 24px 60px -36px rgba(0, 0, 0, 0.85);
+}
+
+#cart-page .lp-btn.ghost {
+    color: var(--fe-fg) !important;
+    border-color: var(--fe-line) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+#cart-page .lp-btn.ghost:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+}

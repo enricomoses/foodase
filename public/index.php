@@ -48,5 +48,6 @@ echo View::render('customer/home', [
     'canonicalUrl'    => url(),
     'immersive'       => true,
     'signatureItems'  => $signatureItems,
+    'styles'          => ['css/pages/home.css'],
     'scripts'         => ['js/pages/home.js'],
 ], 'public');

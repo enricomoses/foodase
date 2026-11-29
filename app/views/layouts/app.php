@@ -15,6 +15,12 @@ $roleLabel     = $role === 'admin' ? 'Administrator' : 'Kasir';
 $workspaceName = $role === 'admin' ? 'Panel Admin' : 'Panel Kasir';
 $fallbackTitle = $workspaceName;
 $userInitial   = strtoupper(mb_substr(trim($userName) !== '' ? $userName : 'A', 0, 1));
+$layoutStyles  = [
+    'css/layouts/admin.css',
+    'css/layouts/admin-light.css',
+    'css/components/dropdown.css',
+    'css/components/datepicker.css',
+];
 ?>
 <!DOCTYPE html>
 <html lang="<?= e(current_lang()) ?>">

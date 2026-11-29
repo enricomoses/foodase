@@ -1,0 +1,510 @@
+/* ==========================================================================
+   COMPONENTS / DATEPICKER — Reusable Custom Calendar DatePicker (.fe-dp)
+   ========================================================================== */
+
+========================================================================== */
+
+.fe-dp {
+    position: relative;
+    display: inline-block;
+    min-width: 156px;
+    vertical-align: middle;
+}
+
+.fe-dp-native {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    pointer-events: none !important;
+}
+
+.fe-dp-trigger {
+    width: 100%;
+    height: 40px;
+    padding: 0 38px 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: var(--fe-admin-well, #161613);
+    color: var(--fe-fg, #FBFBFA);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.fe-dp--sm .fe-dp-trigger {
+    height: 36px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.fe-dp--md .fe-dp-trigger {
+    height: 40px;
+}
+
+.fe-dp--md-lg .fe-dp-trigger {
+    height: 44px;
+}
+
+.fe-dp--lg .fe-dp-trigger {
+    height: 48px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.fe-dp-trigger:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.fe-dp-trigger:focus-visible,
+.fe-dp.is-open .fe-dp-trigger {
+    background-color: #1A1A16;
+    border-color: var(--fe-accent, #2563EB);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    outline: none;
+}
+
+.fe-dp.is-invalid .fe-dp-trigger {
+    border-color: var(--fe-danger, #EF4444) !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+}
+
+.fe-dp.is-disabled .fe-dp-trigger,
+.fe-dp-trigger:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.fe-dp-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.fe-dp-value.is-placeholder {
+    color: var(--fe-muted, #93938D);
+    font-weight: 400;
+}
+
+.fe-dp-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fe-muted, #93938D);
+    pointer-events: none;
+    transition: color 0.16s ease;
+}
+
+.fe-dp-cal-svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fe-dp.is-open .fe-dp-icon {
+    color: var(--fe-fg, #FBFBFA);
+}
+
+/* ── Portal Floating Calendar Panel ── */
+.fe-dp-panel {
+    position: fixed;
+    z-index: 9010;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: #1C1C18;
+    color: var(--fe-fg, #FBFBFA);
+    box-shadow: 0 20px 48px -16px rgba(0, 0, 0, 0.78), 0 4px 12px -4px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(-4px) scale(0.99);
+    transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+}
+
+.fe-dp-panel[hidden] {
+    display: none !important;
+}
+
+.fe-dp-panel[data-placement="top"] {
+    transform: translateY(4px) scale(0.99);
+}
+
+.fe-dp-panel.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* Header */
+.fe-dp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.fe-dp-nav-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fe-fg-soft, #BCBCB6);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.fe-dp-nav-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.fe-dp-nav-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+.fe-dp-nav-btn:focus-visible {
+    outline: 2px solid var(--fe-accent, #2563EB);
+    outline-offset: 1px;
+}
+
+.fe-dp-title-btn {
+    flex: 1 1 auto;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--fe-fg, #FBFBFA);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+}
+
+.fe-dp-title-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Weekdays */
+.fe-dp-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 4px;
+}
+
+.fe-dp-weekday {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--fe-muted, #93938D);
+}
+
+/* Days Grid */
+.fe-dp-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+}
+
+.fe-dp-day {
+    width: 100%;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fe-fg, #FBFBFA);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.fe-dp-day:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.fe-dp-day:focus-visible {
+    outline: 2px solid var(--fe-accent, #2563EB);
+    outline-offset: -1px;
+}
+
+.fe-dp-day.is-outside {
+    color: rgba(147, 147, 141, 0.45);
+}
+
+.fe-dp-day.is-today:not(.is-selected) {
+    border-color: rgba(96, 165, 250, 0.55);
+    color: #93C5FD;
+    font-weight: 700;
+}
+
+.fe-dp-day.is-selected {
+    background-color: #FFFFFF;
+    color: #131311;
+    font-weight: 700;
+}
+
+.fe-dp-day.is-selected:hover:not(:disabled) {
+    background-color: #EAEAE6;
+}
+
+.fe-dp-day.is-disabled,
+.fe-dp-day:disabled {
+    opacity: 0.28;
+    cursor: not-allowed;
+}
+
+/* Months / Years Grid (3x4) */
+.fe-dp-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.fe-dp-cell {
+    height: 40px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fe-fg, #FBFBFA);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.fe-dp-cell:hover {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.fe-dp-cell.is-today:not(.is-selected) {
+    border-color: rgba(96, 165, 250, 0.55);
+    color: #93C5FD;
+    font-weight: 700;
+}
+
+.fe-dp-cell.is-selected {
+    background-color: #FFFFFF;
+    color: #131311;
+    font-weight: 700;
+}
+
+/* Footer */
+.fe-dp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fe-dp-footer-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.fe-dp-footer-btn[hidden] {
+    display: none !important;
+}
+
+.fe-dp-footer-btn--clear {
+    color: var(--fe-muted, #93938D);
+}
+
+.fe-dp-footer-btn--clear:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+}
+
+.fe-dp-footer-btn--today {
+    margin-left: auto;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+}
+
+.fe-dp-footer-btn--today:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.fe-dp-footer-btn--today:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ── Admin & Kasir Light Mode ── */
+html[data-admin-theme="light"] body.fe-admin-body .fe-dp-trigger {
+    background-color: #F8F8F6;
+    border-color: #DCDCD6;
+    color: #131311;
+}
+
+html[data-admin-theme="light"] body.fe-admin-body .fe-dp-trigger:hover:not(:disabled) {
+    border-color: #C4C4BC;
+}
+
+html[data-admin-theme="light"] body.fe-admin-body .fe-dp.is-open .fe-dp-trigger,
+html[data-admin-theme="light"] body.fe-admin-body .fe-dp-trigger:focus-visible {
+    background-color: #FFFFFF;
+    border-color: #131311;
+    box-shadow: 0 0 0 3px rgba(19, 19, 17, 0.08);
+}
+
+html[data-admin-theme="light"] body.fe-admin-body .fe-dp-value.is-placeholder,
+html[data-admin-theme="light"] body.fe-admin-body .fe-dp-icon {
+    color: #6E6E68;
+}
+
+html[data-admin-theme="light"] body.fe-admin-body .fe-dp.is-open .fe-dp-icon {
+    color: #131311;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin {
+    background-color: #FFFFFF;
+    border-color: #E2E2DC;
+    color: #131311;
+    box-shadow: 0 18px 42px -14px rgba(19, 19, 17, 0.16), 0 4px 12px -4px rgba(19, 19, 17, 0.07);
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-nav-btn {
+    color: #545454;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-nav-btn:hover,
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-title-btn:hover {
+    background-color: #F4F4F0;
+    color: #131311;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-title-btn {
+    color: #131311;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-weekday {
+    color: #6E6E68;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-day,
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-cell {
+    color: #131311;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-day:hover:not(:disabled),
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-cell:hover {
+    background-color: #F4F4F0;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-day.is-outside {
+    color: #B4B4AE;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-day.is-today:not(.is-selected),
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-cell.is-today:not(.is-selected) {
+    border-color: #131311;
+    color: #131311;
+    font-weight: 700;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-day.is-selected,
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-cell.is-selected {
+    background-color: #131311;
+    color: #FFFFFF;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-day.is-selected:hover:not(:disabled) {
+    background-color: #2C2C28;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-footer {
+    border-top-color: #EFEFEA;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-footer-btn--clear {
+    color: #6E6E68;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-footer-btn--clear:hover {
+    background-color: #F4F4F0;
+    color: #131311;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-footer-btn--today {
+    background-color: #131311;
+    color: #FFFFFF;
+}
+
+html[data-admin-theme="light"] .fe-dp-panel--admin .fe-dp-footer-btn--today:hover:not(:disabled) {
+    background-color: #2C2C28;
+}
+
+/* ── Target sentuh mobile minimal 44px ── */
+@media (pointer: coarse) {
+    .fe-dp-trigger {
+        min-height: 44px;
+    }
+    .fe-dp-day {
+        height: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fe-dp-trigger,
+    .fe-dp-icon,
+    .fe-dp-panel,
+    .fe-dp-day,
+    .fe-dp-cell,
+    .fe-dp-nav-btn,
+    .fe-dp-footer-btn {
+        transition: none !important;
+    }
+}

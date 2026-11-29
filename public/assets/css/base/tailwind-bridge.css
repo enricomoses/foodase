@@ -1,0 +1,159 @@
+/* ==========================================================================
+   BASE / TAILWIND BRIDGE — Editorial Palette Remap over Tailwind Utilities
+   ========================================================================== */
+
+@media screen {
+    /* Latar & kartu */
+    [class~="bg-white"] {
+        background-color: var(--fe-surface) !important;
+        color: var(--fe-fg) !important;
+    }
+    [class~="bg-surface"] {
+        background-color: var(--fe-surface-2) !important;
+    }
+    [class~="bg-surface/40"] { background-color: rgba(var(--fe-surface-2-rgb), 0.4) !important; }
+    [class~="bg-surface/50"] { background-color: rgba(var(--fe-surface-2-rgb), 0.5) !important; }
+    [class~="bg-surface/60"] { background-color: rgba(var(--fe-surface-2-rgb), 0.6) !important; }
+    [class~="bg-surface/80"] { background-color: rgba(var(--fe-surface-2-rgb), 0.8) !important; }
+    [class~="bg-neutral-100"] { background-color: var(--fe-surface-2) !important; }
+    [class~="bg-neutral-200"] { background-color: var(--fe-surface-2) !important; }
+    [class~="bg-neutral-800"],
+    [class~="bg-neutral-900"] { background-color: var(--fe-elevated) !important; }
+    [class~="bg-line"] { background-color: var(--fe-line) !important; }
+    [class~="bg-line/60"] { background-color: rgba(var(--fe-line-rgb), 0.6) !important; }
+
+    /* Teks */
+    [class~="text-ink"] { color: var(--fe-fg) !important; }
+    [class~="text-subtle"] { color: var(--fe-muted) !important; }
+    [class~="text-accent"] { color: var(--fe-accent) !important; }
+    [class~="text-accent-dark"] { color: var(--fe-success) !important; }
+    [class~="bg-accent-light"] { background-color: var(--fe-success-soft) !important; color: var(--fe-success) !important; }
+    [class~="bg-accent"] { background-color: var(--fe-accent) !important; color: var(--fe-accent-contrast) !important; }
+    [class~="text-danger"] { color: var(--fe-danger) !important; }
+    [class~="bg-danger"] { background-color: var(--fe-danger) !important; color: #FFF6EE !important; }
+    [class~="bg-danger-light"] { background-color: var(--fe-danger-soft) !important; color: var(--fe-danger) !important; }
+    [class~="bg-danger-light/40"] { background-color: rgba(var(--fe-danger-rgb), 0.12) !important; }
+    [class~="border-danger"] { border-color: var(--fe-danger) !important; }
+    [class~="border-danger-light"] { border-color: rgba(var(--fe-danger-rgb), 0.4) !important; }
+
+    /* Garis */
+    [class~="border-line"] { border-color: var(--fe-line) !important; }
+    [class~="border-ink"] { border-color: var(--fe-fg) !important; }
+    [class~="divide-line"] > :not([hidden]) ~ :not([hidden]) { border-color: var(--fe-line) !important; }
+    [class~="border-white/10"] { border-color: rgba(255, 255, 255, 0.1) !important; }
+    [class~="border-white/20"] { border-color: rgba(255, 255, 255, 0.2) !important; }
+    [class~="border-white/25"] { border-color: rgba(255, 255, 255, 0.25) !important; }
+
+    /* Tombol utama & chip aktif */
+    [class~="bg-black"] {
+        background-color: var(--fe-accent) !important;
+        color: var(--fe-accent-contrast) !important;
+        border-color: var(--fe-accent) !important;
+    }
+    [class~="bg-black"][class~="rounded-full"],
+    [class~="bg-black"][class~="rounded-lg"] {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+        box-shadow: 0 12px 30px -16px rgba(var(--fe-accent-rgb), 0.6);
+    }
+    [class*="hover:bg-neutral-800"]:hover,
+    [class*="hover:bg-black"]:hover {
+        background-color: var(--fe-accent-strong) !important;
+        color: var(--fe-accent-contrast) !important;
+        border-color: var(--fe-accent-strong) !important;
+    }
+    [class*="hover:bg-neutral-200"]:hover,
+    [class*="hover:bg-neutral-100"]:hover,
+    [class*="hover:bg-surface"]:hover {
+        background-color: var(--fe-elevated) !important;
+    }
+    [class*="hover:border-black"]:hover { border-color: var(--fe-accent) !important; }
+
+    /* Teks putih tetap krem di atas aksen */
+    [class~="bg-black"] [class~="text-white"] { color: var(--fe-accent-contrast) !important; }
+    [class~="bg-black"] [class~="text-white/60"] { color: rgba(20, 12, 7, 0.6) !important; }
+
+    /* Input */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+        background-color: var(--fe-surface-2) !important;
+        border-color: var(--fe-line) !important;
+        color: var(--fe-fg) !important;
+    }
+    input::placeholder,
+    textarea::placeholder { color: var(--fe-muted) !important; opacity: 0.85; }
+    input:focus,
+    select:focus,
+    textarea:focus {
+        background-color: var(--fe-surface) !important;
+        border-color: var(--fe-accent) !important;
+        box-shadow: 0 0 0 3px rgba(var(--fe-accent-rgb), 0.16) !important;
+    }
+    input[type="checkbox"],
+    input[type="radio"] { accent-color: var(--fe-accent); }
+
+    /* Shadow */
+    [class~="shadow-sm"] { box-shadow: var(--fe-shadow-sm) !important; }
+    [class~="shadow-md"],
+    [class~="shadow-lg"],
+    [class~="shadow-xl"],
+    [class~="shadow-2xl"] { box-shadow: var(--fe-shadow) !important; }
+
+    /* Tabel */
+    thead tr { background-color: transparent !important; }
+    tfoot tr { background-color: rgba(var(--fe-surface-rgb), 0.7) !important; }
+    thead th {
+        color: var(--fe-muted) !important;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.65rem !important;
+        font-weight: 700 !important;
+    }
+    tbody tr { border-color: var(--fe-line) !important; }
+    tbody tr:hover { background-color: rgba(var(--fe-surface-rgb), 0.55) !important; }
+
+    /* Header & sidebar layout staf */
+    header {
+        background-color: var(--fe-bg-2) !important;
+        border-color: var(--fe-line) !important;
+        color: var(--fe-fg) !important;
+    }
+    aside {
+        background-color: var(--fe-bg-2) !important;
+        border-color: var(--fe-line) !important;
+        color: var(--fe-fg) !important;
+    }
+    footer {
+        background-color: var(--fe-bg-2) !important;
+        border-color: var(--fe-line) !important;
+        color: var(--fe-muted) !important;
+    }
+    main { background-color: var(--fe-bg); }
+
+    /* Dropdown */
+    #account-dropdown-menu,
+    #lang-dropdown-menu {
+        background-color: var(--fe-elevated) !important;
+        border-color: var(--fe-line) !important;
+        color: var(--fe-fg) !important;
+    }
+
+    /* Checkbox/toggle track */
+    .peer:checked ~ div { background-color: var(--fe-accent) !important; }
+
+    /* Skeleton */
+    .animate-pulse { background-color: rgba(var(--fe-surface-2-rgb), 0.85) !important; }
+
+    /* Autofill */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+        -webkit-box-shadow: 0 0 0 1000px var(--fe-surface-2) inset !important;
+        -webkit-text-fill-color: var(--fe-fg) !important;
+        caret-color: var(--fe-fg) !important;
+        transition: background-color 5000s ease-in-out 0s;
+    }
+}

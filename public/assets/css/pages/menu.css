@@ -1,0 +1,377 @@
+/* ==========================================================================
+   PAGES / MENU — Menu Catalog, Category Chips, Skeleton & Menu Cards
+   ========================================================================== */
+
+/* ── Halaman Katalog Menu (/menu) — Selaras Tema Dark Editorial FooDase ── */
+#menu-catalog-page {
+    position: relative;
+    color: var(--fe-fg);
+}
+
+/* Category Chips Bar: Mengalir natural di dalam katalog menu */
+#category-chips-bar {
+    position: relative;
+    z-index: 25;
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.category-chips-wrapper {
+    position: relative;
+    flex: 1 1 0%;
+    min-width: 0;
+}
+
+.category-chips-scroll-area {
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 3px;
+    padding-inline: 2px;
+}
+
+.category-chips-wrapper.has-scroll-left.has-scroll-right .category-chips-scroll-area {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+
+.category-chips-wrapper.has-scroll-left:not(.has-scroll-right) .category-chips-scroll-area {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 40px, #000 100%);
+}
+
+.category-chips-wrapper.has-scroll-right:not(.has-scroll-left) .category-chips-scroll-area {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent 100%);
+}
+
+#menu-catalog-page .chips-scroll-btn {
+    position: absolute;
+    z-index: 20;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--fe-surface-2);
+    color: var(--fe-fg);
+    border: 1px solid var(--fe-line);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 0.18s ease, transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+#menu-catalog-page .chips-scroll-btn.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#menu-catalog-page .chips-scroll-btn:hover {
+    background-color: var(--fe-elevated);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+}
+
+#menu-catalog-page .chips-scroll-btn:active {
+    transform: scale(0.94);
+}
+
+#menu-catalog-page .chips-scroll-btn:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+/* Kolom Search di dalam Katalog Menu */
+#menu-catalog-page #global-search-input {
+    background-color: var(--fe-surface);
+    border: 1px solid var(--fe-line);
+    color: var(--fe-fg);
+    box-shadow: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#menu-catalog-page #global-search-input::placeholder {
+    color: var(--fe-muted);
+    opacity: 1;
+}
+
+#menu-catalog-page #global-search-input:hover {
+    background-color: var(--fe-surface-2);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+#menu-catalog-page #global-search-input:focus {
+    background-color: var(--fe-surface-2);
+    border-color: var(--fe-accent);
+    box-shadow: 0 0 0 3px rgba(var(--fe-accent-rgb), 0.18);
+    color: var(--fe-fg);
+}
+
+#menu-catalog-page #global-search-input::-webkit-search-cancel-button,
+#menu-catalog-page #global-search-input::-webkit-search-decoration,
+#menu-catalog-page #global-search-input::-webkit-search-results-button,
+#menu-catalog-page #global-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+}
+
+/* ────────────────────────────────────────────────────────────
+   SKELETON LOADING DI KATALOG MENU (DARK EDITORIAL)
+   ──────────────────────────────────────────────────────────── */
+#menu-catalog-page #menu-loading {
+    background: transparent !important;
+}
+
+#menu-catalog-page #menu-loading .skeleton-card {
+    background-color: var(--fe-surface) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+}
+
+#menu-catalog-page #menu-loading .skeleton-img {
+    background-color: var(--fe-surface-2) !important;
+    animation: skeleton-pulse 1.6s ease-in-out infinite !important;
+}
+
+#menu-catalog-page #menu-loading .skeleton-bar {
+    background-color: var(--fe-surface-2) !important;
+    animation: skeleton-pulse 1.6s ease-in-out infinite !important;
+}
+
+#menu-catalog-page #menu-loading .skeleton-bar-soft {
+    background-color: var(--fe-elevated) !important;
+    animation: skeleton-pulse 1.6s ease-in-out infinite !important;
+}
+
+@keyframes skeleton-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.45;
+    }
+}
+
+/* Catalog section selaras dengan tema Dark Editorial FooDase */
+#menu-catalog-page * {
+    box-sizing: border-box;
+}
+
+#menu-catalog-page .category-section h2,
+#menu-catalog-page .favorite-carousel-section h2 {
+    color: var(--fe-fg) !important;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+}
+#menu-catalog-page .category-section .section-desc,
+#menu-catalog-page .favorite-carousel-section .section-desc {
+    color: var(--fe-muted) !important;
+}
+#menu-catalog-page .menu-price {
+    color: #93C5FD !important;
+    font-weight: 700 !important;
+}
+
+#menu-start {
+    background-color: rgba(var(--fe-bg-rgb), 0.92) !important;
+    backdrop-filter: blur(14px);
+    border-color: var(--fe-line) !important;
+}
+
+/* Customer Menu Category Chips (Pill Dark Editorial FooDase) */
+#menu-catalog-page #category-chips .category-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    border: 1px solid var(--fe-line);
+    background-color: var(--fe-surface);
+    color: var(--fe-fg-soft);
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+#menu-catalog-page #category-chips .category-chip:hover {
+    background-color: var(--fe-surface-2);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: var(--fe-fg);
+}
+
+#menu-catalog-page #category-chips .category-chip:active {
+    transform: scale(0.97);
+}
+
+#menu-catalog-page #category-chips .category-chip:focus-visible {
+    outline: 2px solid var(--fe-accent);
+    outline-offset: 2px;
+}
+
+#menu-catalog-page #category-chips .category-chip.is-active {
+    background-color: var(--fe-accent);
+    border-color: var(--fe-accent);
+    color: var(--fe-accent-contrast);
+}
+
+#menu-catalog-page #category-chips .category-chip.is-active:hover {
+    background-color: var(--fe-accent-strong);
+    border-color: var(--fe-accent-strong);
+    color: var(--fe-accent-contrast);
+}
+
+.favorite-carousel-section h2,
+.category-section h2 {
+    font-family: var(--fe-font-display);
+    letter-spacing: -0.025em;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    color: var(--fe-fg) !important;
+    font-weight: 700;
+}
+
+@media (min-width: 640px) {
+    .favorite-carousel-section h2,
+    .category-section h2 { font-size: 1.875rem; }
+}
+
+.fe-menu-card {
+    position: relative;
+    background-color: #1A1A17;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1rem;
+    color: var(--fe-fg);
+    box-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fe-menu-card.card-entering {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+.fe-menu-card.card-entered {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+    .fe-menu-card:hover {
+        background-color: #20201C;
+        border-color: rgba(59, 130, 246, 0.72);
+        transform: translateY(-3px);
+        box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.28),
+                    0 16px 32px -12px rgba(0, 0, 0, 0.75);
+    }
+}
+
+.fe-menu-card:active {
+    transform: translateY(-1px);
+}
+
+.fe-menu-card:focus-within {
+    border-color: rgba(59, 130, 246, 0.72);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.32);
+}
+
+.fe-menu-card .fe-card-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background-color: #141411;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fe-menu-card .fe-card-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(19, 19, 17, 0.18) 0%, rgba(19, 19, 17, 0) 38%, rgba(19, 19, 17, 0.32) 100%);
+    pointer-events: none;
+}
+
+.fe-menu-card .fe-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.fe-menu-card .menu-price {
+    color: #93C5FD;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fe-menu-card,
+    .fe-menu-card.card-entering,
+    .fe-menu-card.card-entered,
+    .fe-menu-card:hover,
+    .fe-menu-card:active {
+        transform: none !important;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+}
+
+/* Tombol navigasi carousel favorit */
+#menu-catalog-page .carousel-nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background-color: var(--fe-surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--fe-fg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    cursor: pointer;
+}
+
+#menu-catalog-page .carousel-nav-btn:hover {
+    background-color: rgba(37, 99, 235, 0.16);
+    border-color: rgba(37, 99, 235, 0.55);
+    color: #93C5FD;
+}
+
+#menu-catalog-page .carousel-nav-btn:active {
+    transform: scale(0.95);
+}
+
+/* Tombol Tambah pada kartu menu */
+#menu-catalog-page .btn-card-add {
+    background-color: var(--fe-accent);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+#menu-catalog-page .btn-card-add:hover {
+    background-color: #3B82F6;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+#menu-catalog-page .btn-card-add:active {
+    transform: scale(0.94);
+}

@@ -15,5 +15,6 @@ echo View::render('customer/menu', [
     'canonicalUrl'    => url('menu'),
     'initialQuery'    => $initialQuery,
     'initialCategory' => $initialCategory,
+    'styles'          => ['css/pages/menu.css'],
     'scripts'         => ['js/pages/menu.js'],
 ], 'public');
