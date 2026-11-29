@@ -83,16 +83,20 @@ $(function () {
     const chartW    = W - padLeft - padRight;
     const chartH    = H - padTop - padBot;
 
-    const colGrid      = 'rgba(255, 255, 255, 0.07)';
-    const colAxis      = 'rgba(255, 255, 255, 0.14)';
-    const colLabel     = '#8A8A84';
-    const colLabelHot  = '#FBFBFA';
+    const isLight      = document.documentElement.getAttribute('data-admin-theme') === 'light';
+    const colGrid      = isLight ? 'rgba(19, 19, 17, 0.08)' : 'rgba(255, 255, 255, 0.07)';
+    const colAxis      = isLight ? 'rgba(19, 19, 17, 0.16)' : 'rgba(255, 255, 255, 0.14)';
+    const colLabel     = isLight ? '#6E6E68' : '#8A8A84';
+    const colLabelHot  = isLight ? '#131311' : '#FBFBFA';
     const colBar       = '#2563EB';
-    const colBarHover  = '#3B82F6';
-    const colToday     = '#10B981';
-    const colTodayHov  = '#34D399';
-    const colZeroTrack = 'rgba(255, 255, 255, 0.04)';
-    const colValue     = '#BCBCB6';
+    const colBarHover  = isLight ? '#1D4ED8' : '#3B82F6';
+    const colToday     = isLight ? '#059669' : '#10B981';
+    const colTodayHov  = isLight ? '#047857' : '#34D399';
+    const colTodayText = isLight ? '#047857' : '#6EE7B7';
+    const colZeroTrack = isLight ? 'rgba(19, 19, 17, 0.06)' : 'rgba(255, 255, 255, 0.04)';
+    const colHoverBg   = isLight ? 'rgba(19, 19, 17, 0.035)' : 'rgba(255, 255, 255, 0.03)';
+    const colValue     = isLight ? '#4C4C47' : '#BCBCB6';
+    const colValueHot  = isLight ? '#131311' : '#FFFFFF';
 
     const maxVal  = Math.max(...values, 1);
     const n       = labels.length || 7;
@@ -141,7 +145,7 @@ $(function () {
 
       // Subtle track background on hover
       if (isHover) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        ctx.fillStyle = colHoverBg;
         ctx.beginPath();
         ctx.roundRect(x - 6, padTop, barW + 12, chartH, 6);
         ctx.fill();
@@ -156,7 +160,7 @@ $(function () {
         ctx.fill();
 
         if (!isCompact || isHover || isLast) {
-          ctx.fillStyle = isLast ? '#6EE7B7' : (isHover ? '#FFFFFF' : colValue);
+          ctx.fillStyle = isLast ? colTodayText : (isHover ? colValueHot : colValue);
           ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
           ctx.textAlign = 'center';
           ctx.fillText(fmtRupiahShort(val), centerX, y - 7);
@@ -169,7 +173,7 @@ $(function () {
       }
 
       // Label X
-      ctx.fillStyle = isLast ? '#6EE7B7' : (isHover ? colLabelHot : colLabel);
+      ctx.fillStyle = isLast ? colTodayText : (isHover ? colLabelHot : colLabel);
       ctx.font = (isLast || isHover ? '600 ' : '500 ') + '10.5px "JetBrains Mono", ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(isLast ? 'Hari ini' : formatShortDate(labels[idx]), centerX, padTop + chartH + 20);
@@ -385,7 +389,7 @@ $(function () {
 
       const $tdMenu = $('<td>');
       $('<div>').addClass('text-sm font-medium text-ink').text(item.menu_name).appendTo($tdMenu);
-      const $barWrap = $('<div>').addClass('h-1.5 w-full rounded-full overflow-hidden mt-2').css('background', 'rgba(255,255,255,0.06)');
+      const $barWrap = $('<div>').addClass('h-1.5 w-full rounded-full overflow-hidden mt-2 fe-progress-track');
       $('<div>')
         .addClass('h-full rounded-full transition-all duration-500')
         .css({ width: percent + '%', background: index === 0 ? '#3B82F6' : '#2563EB' })
@@ -431,6 +435,13 @@ $(function () {
         drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || [], hoveredIdx);
       }
     }, 240);
+  });
+
+  document.addEventListener('adminthemechange', function () {
+    const canvas = document.getElementById('dash-revenue-chart');
+    if (canvas && !$('#dash-chart-wrap').hasClass('hidden')) {
+      drawRevenueChart(canvas, window._dashChartLabels || [], window._dashChartValues || [], hoveredIdx);
+    }
   });
 
   /* ── Init ────────────────────────────────────────────────────────────── */

@@ -51,12 +51,22 @@ declare(strict_types=1);
       <div class="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:items-end gap-3">
         <div class="flex flex-col gap-1">
           <label for="report-from" class="text-[11px] font-mono uppercase tracking-wider text-subtle">Dari Tanggal</label>
-          <input type="date" id="report-from" class="fe-admin-input h-10 px-3">
+          <?= \App\Core\View::partial('datepicker', [
+              'id'        => 'report-from',
+              'class'     => 'w-full sm:w-[168px]',
+              'size'      => 'md',
+              'clearable' => false,
+          ]) ?>
         </div>
 
         <div class="flex flex-col gap-1">
           <label for="report-to" class="text-[11px] font-mono uppercase tracking-wider text-subtle">Sampai Tanggal</label>
-          <input type="date" id="report-to" class="fe-admin-input h-10 px-3">
+          <?= \App\Core\View::partial('datepicker', [
+              'id'        => 'report-to',
+              'class'     => 'w-full sm:w-[168px]',
+              'size'      => 'md',
+              'clearable' => false,
+          ]) ?>
         </div>
 
         <button id="btn-apply-report" type="button" class="fe-btn-primary h-10 sm:self-end">

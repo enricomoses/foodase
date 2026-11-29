@@ -37,15 +37,18 @@ declare(strict_types=1);
       </div>
 
       <div class="flex items-center gap-3">
-        <select
-          id="menu-filter-category"
-          class="fe-admin-input h-10 flex-1 sm:w-52 px-3.5 cursor-pointer"
-        >
-          <option value="">Semua Kategori</option>
-          <?php foreach ($categories as $cat): ?>
-            <option value="<?= e((string) $cat['id']) ?>"><?= e($cat['name']) ?></option>
-          <?php endforeach; ?>
-        </select>
+        <?php
+          $filterCatOptions = ['' => 'Semua Kategori'];
+          foreach ($categories as $cat) {
+              $filterCatOptions[(string) $cat['id']] = (string) $cat['name'];
+          }
+          echo \App\Core\View::partial('dropdown', [
+              'id'      => 'menu-filter-category',
+              'class'   => 'flex-1 sm:w-52',
+              'size'    => 'md',
+              'options' => $filterCatOptions,
+          ]);
+        ?>
 
         <span id="menu-total-pill" class="hidden sm:inline-flex fe-badge fe-badge--neutral font-mono">0 item</span>
       </div>
@@ -196,16 +199,19 @@ declare(strict_types=1);
             <label for="menu-category" class="block text-xs font-medium text-[#BCBCB6] mb-1.5">
               Kategori <span class="text-danger">*</span>
             </label>
-            <select
-              id="menu-category"
-              name="category_id"
-              class="fe-admin-input h-11 w-full px-3.5 cursor-pointer"
-            >
-              <option value="">-- Pilih Kategori --</option>
-              <?php foreach ($categories as $cat): ?>
-                <option value="<?= e((string) $cat['id']) ?>"><?= e($cat['name']) ?></option>
-              <?php endforeach; ?>
-            </select>
+            <?php
+              $formCatOptions = ['' => '-- Pilih Kategori --'];
+              foreach ($categories as $cat) {
+                  $formCatOptions[(string) $cat['id']] = (string) $cat['name'];
+              }
+              echo \App\Core\View::partial('dropdown', [
+                  'id'      => 'menu-category',
+                  'name'    => 'category_id',
+                  'class'   => 'w-full',
+                  'size'    => 'md-lg',
+                  'options' => $formCatOptions,
+              ]);
+            ?>
             <p id="error-menu-category" class="hidden mt-1 text-xs font-medium text-danger"></p>
           </div>
 

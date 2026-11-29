@@ -87,7 +87,7 @@ $(function () {
         (criteria.special ? 1 : 0);
 
       $bars.forEach(function ($bar) {
-        $bar.css('background-color', 'rgba(255,255,255,0.08)');
+        $bar.css('background-color', '');
       });
 
       $label.removeClass('text-danger text-subtle text-[#FBBF24] text-[#93C5FD] text-[#6EE7B7]');

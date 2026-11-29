@@ -185,7 +185,7 @@ $(function () {
 
       const $tdMenu = $('<td>');
       $('<div>').addClass('text-sm font-medium text-ink').text(item.menu_name).appendTo($tdMenu);
-      const $barWrap = $('<div>').addClass('h-1.5 w-full rounded-full overflow-hidden mt-2').css('background', 'rgba(255,255,255,0.06)');
+      const $barWrap = $('<div>').addClass('h-1.5 w-full rounded-full overflow-hidden mt-2 fe-progress-track');
       $('<div>')
         .addClass('h-full rounded-full transition-all duration-300')
         .css({ width: percent + '%', background: index === 0 ? '#3B82F6' : '#2563EB' })
@@ -232,7 +232,7 @@ $(function () {
       $('<span>').addClass('font-mono text-sm font-bold text-ink tabular-nums').text(fmtRupiah(m.total_revenue)).appendTo($top);
       $top.appendTo($card);
 
-      const $barWrap = $('<div>').addClass('h-2 w-full rounded-full overflow-hidden').css('background', 'rgba(255,255,255,0.06)');
+      const $barWrap = $('<div>').addClass('h-2 w-full rounded-full overflow-hidden fe-progress-track');
       $('<div>')
         .addClass('h-full rounded-full transition-all duration-300')
         .css({ width: percent + '%', background: barColor })
