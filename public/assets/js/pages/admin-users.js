@@ -1,21 +1,14 @@
 /**
- * Script Halaman Admin — Kelola Akun Kasir (FR-USER-01..04, BR-15).
- * Standar: jQuery 3.7.1, Api wrapper (core/api.js), UI helpers (core/ui.js).
+ * Script Halaman Admin — Kelola Akun Kasir (FR-USER-01..04, BR-15) — Dark Editorial FooDase.
  */
 $(function () {
   'use strict';
 
-  // SVG Ikon untuk checklist
-  const SVG_CHECK = '<svg class="h-3 w-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-  const SVG_DOT = '<span class="dot h-1.5 w-1.5 rounded-full bg-subtle"></span>';
+  const SVG_CHECK = '<svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  const SVG_UNMET = '<svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>';
 
-  // State kasir lokal
   let cashiersList = [];
 
-  // ============================================================
-  // KOMPONEN PASSWORD: VALIDASI, REAL-TIME STRENGTH, CHECKLIST,
-  // CAPS LOCK DETECTION, FLOATING LABEL, & TOGGLE SHOW/HIDE
-  // ============================================================
   function setupPasswordComponent(options) {
     const $input = $(options.inputId);
     const $toggle = $(options.toggleBtn);
@@ -35,15 +28,6 @@ $(function () {
     };
     const $submit = $(options.submitBtnId);
 
-    // 1. Floating label class update
-    function updateFloatingState() {
-      const val = $input.val() || '';
-      $input.toggleClass('has-value', val.length > 0);
-    }
-
-    $input.on('input change focus blur', updateFloatingState);
-
-    // 2. Toggle tampil / sembunyikan password
     $toggle.on('click', function (e) {
       e.preventDefault();
       const currentType = $input.attr('type');
@@ -54,7 +38,6 @@ $(function () {
       $input.focus();
     });
 
-    // 3. Peringatan Caps Lock is ON
     function checkCaps(e) {
       if (e && e.originalEvent && typeof e.originalEvent.getModifierState === 'function') {
         const isCapsOn = e.originalEvent.getModifierState('CapsLock');
@@ -62,15 +45,11 @@ $(function () {
       }
     }
 
-    $input.on('keydown keyup', checkCaps);
-    $input.on('focus', function (e) {
-      checkCaps(e);
-    });
+    $input.on('keydown keyup focus', checkCaps);
     $input.on('blur', function () {
       $caps.addClass('hidden');
     });
 
-    // 4. Checklist & Strength Meter Evaluator
     function evaluatePassword() {
       const pw = $input.val() || '';
 
@@ -81,7 +60,6 @@ $(function () {
         special: /[^a-zA-Z0-9]/.test(pw),
       };
 
-      // Perbarui checklist per item
       Object.keys(criteria).forEach(function (k) {
         const met = criteria[k];
         const $el = $reqs[k];
@@ -90,67 +68,58 @@ $(function () {
         if (met) {
           $el.removeClass('text-subtle').addClass('text-ink font-medium');
           $iconBox
-            .removeClass('bg-line text-subtle')
-            .addClass('bg-accent-light text-accent-dark')
+            .removeClass('border-white/15 bg-white/[0.04] text-subtle')
+            .addClass('border-emerald-400/40 bg-emerald-500/15 text-[#6EE7B7]')
             .html(SVG_CHECK);
         } else {
           $el.removeClass('text-ink font-medium').addClass('text-subtle');
           $iconBox
-            .removeClass('bg-accent-light text-accent-dark')
-            .addClass('bg-line text-subtle')
-            .html(SVG_DOT);
+            .removeClass('border-emerald-400/40 bg-emerald-500/15 text-[#6EE7B7]')
+            .addClass('border-white/15 bg-white/[0.04] text-subtle')
+            .html(SVG_UNMET);
         }
       });
 
-      // Hitung total kriteria yang terpenuhi (0 s/d 4)
       const count =
         (criteria.length ? 1 : 0) +
         (criteria.uppercase ? 1 : 0) +
         (criteria.number ? 1 : 0) +
         (criteria.special ? 1 : 0);
 
-      // Reset semua warna bar
       $bars.forEach(function ($bar) {
-        $bar.removeClass('bg-danger bg-subtle bg-ink bg-accent').addClass('bg-line');
+        $bar.css('background-color', 'rgba(255,255,255,0.08)');
       });
 
-      $label.removeClass('text-danger text-subtle text-ink text-accent font-bold font-semibold');
+      $label.removeClass('text-danger text-subtle text-[#FBBF24] text-[#93C5FD] text-[#6EE7B7]');
 
       if (pw.length === 0) {
-        $label.text('-').addClass('text-subtle font-medium');
+        $label.text('-').addClass('text-subtle');
       } else if (count <= 1) {
-        $label.text('Lemah').addClass('text-danger font-semibold');
-        $bars[0].removeClass('bg-line').addClass('bg-danger');
+        $label.text('Lemah').addClass('text-danger');
+        $bars[0].css('background-color', '#EF4444');
       } else if (count === 2) {
-        $label.text('Sedang').addClass('text-subtle font-semibold');
-        $bars[0].removeClass('bg-line').addClass('bg-subtle');
-        $bars[1].removeClass('bg-line').addClass('bg-subtle');
+        $label.text('Sedang').addClass('text-[#FBBF24]');
+        $bars[0].css('background-color', '#F59E0B');
+        $bars[1].css('background-color', '#F59E0B');
       } else if (count === 3) {
-        $label.text('Kuat').addClass('text-ink font-semibold');
-        $bars[0].removeClass('bg-line').addClass('bg-ink');
-        $bars[1].removeClass('bg-line').addClass('bg-ink');
-        $bars[2].removeClass('bg-line').addClass('bg-ink');
-      } else if (count === 4) {
-        $label.text('Sangat Kuat').addClass('text-accent font-bold');
-        $bars[0].removeClass('bg-line').addClass('bg-accent');
-        $bars[1].removeClass('bg-line').addClass('bg-accent');
-        $bars[2].removeClass('bg-line').addClass('bg-accent');
-        $bars[3].removeClass('bg-line').addClass('bg-accent');
+        $label.text('Kuat').addClass('text-[#93C5FD]');
+        $bars[0].css('background-color', '#2563EB');
+        $bars[1].css('background-color', '#2563EB');
+        $bars[2].css('background-color', '#2563EB');
+      } else {
+        $label.text('Sangat Kuat').addClass('text-[#6EE7B7]');
+        $bars.forEach(function ($b) { $b.css('background-color', '#10B981'); });
       }
 
-      // 6. Tombol simpan nonaktif sampai ke-4 persyaratan terpenuhi
       const allMet = count === 4;
       $submit.prop('disabled', !allMet);
-
       return allMet;
     }
 
     $input.on('input', evaluatePassword);
 
-    // Reset component state
     function reset() {
       $input.val('').attr('type', 'password');
-      $input.removeClass('has-value');
       $toggle.find('.icon-eye').removeClass('hidden');
       $toggle.find('.icon-eye-off').addClass('hidden');
       $caps.addClass('hidden');
@@ -163,7 +132,6 @@ $(function () {
     };
   }
 
-  // Inisialisasi komponen password untuk form tambah dan form reset
   const createPwComp = setupPasswordComponent({
     inputId: '#create-password',
     toggleBtn: '#modal-create-user .btn-toggle-pw',
@@ -184,33 +152,35 @@ $(function () {
     submitBtnId: '#btn-submit-reset',
   });
 
-  // ============================================================
-  // FORMAT TANGGAL LOGIN TERAKHIR
-  // ============================================================
   function formatLastLogin(dateStr) {
     if (!dateStr) {
-      return '<span class="text-subtle italic">Belum pernah</span>';
+      return '<span class="text-subtle">Belum pernah login</span>';
     }
     try {
       const d = new Date(dateStr.replace(/-/g, '/'));
-      if (isNaN(d.getTime())) {
-        return UI.escape(dateStr);
-      }
-      return d.toLocaleDateString('id-ID', {
+      if (isNaN(d.getTime())) return UI.escape(dateStr);
+      return '<span class="font-mono text-xs text-[#BCBCB6]">' + UI.escape(d.toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
-      });
+      })) + '</span>';
     } catch (e) {
       return UI.escape(dateStr);
     }
   }
 
-  // ============================================================
-  // LOAD & RENDER TABEL KASIR
-  // ============================================================
+  function updateStats() {
+    const total = cashiersList.length;
+    const active = cashiersList.filter(function (u) { return !!u.is_active; }).length;
+    const inactive = total - active;
+
+    $('#user-stat-total').text(total + ' akun');
+    $('#user-stat-active').text(active + ' aktif');
+    $('#user-stat-inactive').text(inactive + ' nonaktif');
+  }
+
   function loadCashiers() {
     $('#users-loading').removeClass('hidden');
     $('#users-error').addClass('hidden');
@@ -221,6 +191,7 @@ $(function () {
       .then(function (res) {
         $('#users-loading').addClass('hidden');
         cashiersList = (res && res.data) ? res.data : [];
+        updateStats();
         renderTable();
       })
       .catch(function (err) {
@@ -231,63 +202,61 @@ $(function () {
   }
 
   function renderTable() {
+    updateStats();
+
     if (!cashiersList.length) {
       $('#users-empty').removeClass('hidden');
       $('#users-table-wrapper').addClass('hidden');
       return;
     }
 
-    const $tbody = $('#users-table-body');
-    $tbody.empty();
+    const $tbody = $('#users-table-body').empty();
 
     cashiersList.forEach(function (u) {
       const isActive = !!u.is_active;
+      const initial  = (u.name || 'K').trim().charAt(0).toUpperCase();
 
       const badgeHtml = isActive
-        ? '<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-accent-light text-accent-dark">Aktif</span>'
-        : '<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-danger-light text-danger">Nonaktif</span>';
+        ? '<span class="fe-badge fe-badge--success">Aktif</span>'
+        : '<span class="fe-badge fe-badge--danger">Nonaktif</span>';
 
-      const toggleChecked = isActive ? 'checked' : '';
       const toggleSwitch = `
-        <label class="relative inline-flex items-center cursor-pointer ml-2" title="${isActive ? 'Klik untuk nonaktifkan' : 'Klik untuk aktifkan'}">
-          <input type="checkbox" class="sr-only peer toggle-status" data-id="${u.id}" data-name="${UI.escape(u.name)}" ${toggleChecked}>
-          <div class="w-9 h-5 bg-danger rounded-full peer peer-checked:bg-accent transition-colors"></div>
-          <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-4"></div>
+        <label class="fe-switch" title="${isActive ? 'Nonaktifkan akun' : 'Aktifkan akun'}">
+          <input type="checkbox" class="sr-only toggle-status" data-id="${u.id}" data-name="${UI.escape(u.name)}" ${isActive ? 'checked' : ''}>
+          <span class="fe-switch-track fe-switch-track--emerald"></span>
+          <span class="fe-switch-thumb"></span>
         </label>
       `;
 
       const rowHtml = `
-        <tr class="hover:bg-surface/50 transition-colors" data-user-id="${u.id}">
-          <td class="py-3 px-5">
-            <div class="font-medium text-ink">${UI.escape(u.name)}</div>
-          </td>
-          <td class="py-3 px-5 font-mono text-xs text-subtle">
-            @${UI.escape(u.username)}
-          </td>
-          <td class="py-3 px-5 text-center">
-            <div class="inline-flex items-center justify-center">
-              ${badgeHtml}
-              ${toggleSwitch}
+        <tr data-user-id="${u.id}">
+          <td>
+            <div class="flex items-center gap-3">
+              <span class="fe-admin-avatar" aria-hidden="true">${UI.escape(initial)}</span>
+              <span class="font-semibold text-ink text-sm">${UI.escape(u.name)}</span>
             </div>
           </td>
-          <td class="py-3 px-5 text-xs text-subtle">
+          <td class="font-mono text-xs text-[#BCBCB6] whitespace-nowrap">
+            @${UI.escape(u.username)}
+          </td>
+          <td class="text-center whitespace-nowrap">
+            <div class="inline-flex items-center justify-center gap-2.5">
+              ${toggleSwitch}
+              ${badgeHtml}
+            </div>
+          </td>
+          <td class="text-xs whitespace-nowrap">
             ${formatLastLogin(u.last_login_at)}
           </td>
-          <td class="py-3 px-5 text-right whitespace-nowrap">
-            <button
-              type="button"
-              class="btn-edit-user h-8 px-3 rounded-full bg-surface text-ink text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
-              data-id="${u.id}"
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              class="btn-reset-pw h-8 px-3 rounded-full bg-surface text-ink text-xs font-medium hover:bg-neutral-200 transition-colors cursor-pointer ml-1.5"
-              data-id="${u.id}"
-            >
-              Reset Password
-            </button>
+          <td class="text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-1.5">
+              <button type="button" class="btn-edit-user fe-btn-secondary fe-btn-sm" data-id="${u.id}">
+                Edit
+              </button>
+              <button type="button" class="btn-reset-pw fe-btn-secondary fe-btn-sm" data-id="${u.id}">
+                Reset Password
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -298,15 +267,11 @@ $(function () {
     $('#users-table-wrapper').removeClass('hidden');
   }
 
-  // Tombol Coba Lagi & Tambah Pertama
   $('#btn-retry-users').on('click', loadCashiers);
   $('#btn-empty-add-user, #btn-add-user').on('click', function () {
     openCreateModal();
   });
 
-  // ============================================================
-  // QUICK SWITCH AKTIF/NONAKTIF DI TABEL
-  // ============================================================
   $('#users-table-body').on('change', '.toggle-status', function () {
     const $checkbox = $(this);
     const id = parseInt($checkbox.data('id'), 10);
@@ -323,21 +288,17 @@ $(function () {
       .then(function (res) {
         $checkbox.prop('disabled', false);
         UI.toast('success', res.message || 'Status kasir diperbarui.');
-        // Update local item
         const item = cashiersList.find(function (x) { return x.id === id; });
         if (item) item.is_active = newActive;
         renderTable();
       })
       .catch(function (err) {
         $checkbox.prop('disabled', false);
-        $checkbox.prop('checked', !newActive); // revert
+        $checkbox.prop('checked', !newActive);
         UI.toast('error', err.message || 'Gagal mengubah status kasir.');
       });
   });
 
-  // ============================================================
-  // MODAL TAMBAH KASIR
-  // ============================================================
   function openCreateModal() {
     $('#form-create-user')[0].reset();
     $('#create-user-alert').addClass('hidden');
@@ -378,7 +339,6 @@ $(function () {
       hasClientError = true;
     }
 
-    // Validasi 4 persyaratan password
     const isPwValid = createPwComp.evaluate();
     if (!isPwValid) {
       $('#error-create-password').text('Password harus memenuhi seluruh 4 persyaratan keamanan.').removeClass('hidden');
@@ -414,9 +374,6 @@ $(function () {
       });
   });
 
-  // ============================================================
-  // MODAL EDIT KASIR
-  // ============================================================
   $('#users-table-body').on('click', '.btn-edit-user', function () {
     const id = parseInt($(this).data('id'), 10);
     const user = cashiersList.find(function (x) { return x.id === id; });
@@ -476,16 +433,13 @@ $(function () {
       });
   });
 
-  // ============================================================
-  // MODAL RESET PASSWORD
-  // ============================================================
   $('#users-table-body').on('click', '.btn-reset-pw', function () {
     const id = parseInt($(this).data('id'), 10);
     const user = cashiersList.find(function (x) { return x.id === id; });
     if (!user) return;
 
     $('#reset-id').val(user.id);
-    $('#reset-target-info').text('Kasir: ' + user.name + ' (@' + user.username + ')');
+    $('#reset-target-info').text(user.name + ' (@' + user.username + ')');
 
     $('#reset-user-alert').addClass('hidden');
     $('#error-reset-password').addClass('hidden').text('');
@@ -535,6 +489,5 @@ $(function () {
       });
   });
 
-  // Inisialisasi awal: muat kasir
   loadCashiers();
 });
