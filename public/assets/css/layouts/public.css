@@ -78,7 +78,7 @@
 }
 .lp-logo-text {
     display: block;
-    font-family: "Playball", "Brush Script MT", cursive;
+    font-family: var(--fe-font-brand);
     font-size: 32px;
     font-weight: 400;
     letter-spacing: -0.01em;

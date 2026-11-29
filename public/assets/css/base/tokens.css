@@ -30,6 +30,7 @@
     --fe-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.9);
     --fe-shadow-sm: 0 14px 36px -22px rgba(0, 0, 0, 0.85);
     --fe-font-display: "Inter Tight", system-ui, -apple-system, sans-serif;
+    --fe-font-brand: "Playball", "Brush Script MT", cursive;
     --azure-100: #DBEAFE;
     --azure-200: #BFDBFE;
     --azure-300: #93C5FD;
