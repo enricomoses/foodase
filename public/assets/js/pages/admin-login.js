@@ -11,8 +11,6 @@
   const $loginRole = $('#admin-login-role');
   const $errorUsername = $('#error-admin-username');
   const $errorPassword = $('#error-admin-password');
-  const $alert = $('#admin-login-alert');
-  const $alertMessage = $('#admin-login-alert-message');
 
   // 1. Toggle Password Visibility
   $(document).on('click', '.btn-toggle-pw', function (e) {
@@ -49,9 +47,6 @@
   // 3. Submit Form
   if ($form.length) {
     function clearErrors() {
-      $alert.addClass('hidden');
-      $alertMessage.text('');
-
       $errorUsername.addClass('hidden').text('');
       $errorPassword.addClass('hidden').text('');
 
@@ -67,13 +62,11 @@
     $username.on('input', function () {
       $errorUsername.addClass('hidden').text('');
       $username.removeClass('border-danger');
-      $alert.addClass('hidden');
     });
 
     $password.on('input', function () {
       $errorPassword.addClass('hidden').text('');
       $password.removeClass('border-danger');
-      $alert.addClass('hidden');
     });
 
     $form.on('submit', function (e) {
@@ -137,12 +130,9 @@
             }
           }
 
-          if (err.message && !hasInlineField) {
-            $alertMessage.text(err.message);
-            $alert.removeClass('hidden');
-          } else if (err.message && err.status === 429) {
-            $alertMessage.text(err.message);
-            $alert.removeClass('hidden');
+          const alreadyToastedGlobally = err.status === 403 || (err.status && err.status >= 500);
+          if (err.message && !alreadyToastedGlobally && (!hasInlineField || err.status === 429)) {
+            UI.toast('error', err.message);
           }
         });
     });

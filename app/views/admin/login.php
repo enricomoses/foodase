@@ -36,21 +36,8 @@ if ($flashError) {
   </div>
 
   <?php if ($flashError): ?>
-    <div class="fe-alert-danger p-3.5 text-xs font-medium" role="alert">
-      <div class="flex items-start gap-2.5">
-        <?= icon('alert-circle', 'h-4 w-4 shrink-0 mt-0.5') ?>
-        <span class="leading-snug"><?= e($flashError) ?></span>
-      </div>
-    </div>
+    <div id="php-flash-toast" class="hidden" data-type="error" data-message="<?= e($flashError) ?>"></div>
   <?php endif; ?>
-
-  <!-- Alert Error Dinamis -->
-  <div id="admin-login-alert" class="hidden fe-alert-danger p-3.5 text-xs font-medium" role="alert">
-    <div class="flex items-start gap-2.5">
-      <?= icon('alert-circle', 'h-4 w-4 shrink-0 mt-0.5') ?>
-      <span id="admin-login-alert-message" class="leading-snug"></span>
-    </div>
-  </div>
 
   <!-- Form Login Staf -->
   <form id="form-admin-login" action="<?= e(url('api/auth/login.php')) ?>" method="POST" novalidate autocomplete="off" class="space-y-4">
