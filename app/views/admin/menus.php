@@ -256,7 +256,7 @@ declare(strict_types=1);
             <p class="text-xs text-subtle">Nonaktifkan sementara apabila stok bahan habis</p>
           </div>
           <label class="fe-switch">
-            <input type="checkbox" id="menu-available" name="is_available" value="1" checked class="sr-only">
+            <input type="checkbox" id="menu-available" aria-label="Menu tersedia" name="is_available" value="1" checked class="sr-only">
             <span class="fe-switch-track"></span>
             <span class="fe-switch-thumb"></span>
           </label>

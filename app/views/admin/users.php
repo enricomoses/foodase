@@ -225,7 +225,7 @@ declare(strict_types=1);
               <p class="text-xs text-subtle">Izinkan akun kasir ini masuk ke portal staf.</p>
             </div>
             <label class="fe-switch">
-              <input type="checkbox" id="edit-is-active" name="is_active" class="sr-only">
+              <input type="checkbox" id="edit-is-active" aria-label="Status akun aktif" name="is_active" class="sr-only">
               <span class="fe-switch-track fe-switch-track--emerald"></span>
               <span class="fe-switch-thumb"></span>
             </label>

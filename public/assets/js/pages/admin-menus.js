@@ -114,7 +114,7 @@
 
       const toggleSwitch = `
         <label class="fe-switch" title="${isAvail ? 'Nonaktifkan menu' : 'Aktifkan menu'}">
-          <input type="checkbox" class="sr-only toggle-avail" data-id="${m.id}" ${isAvail ? 'checked' : ''}>
+          <input type="checkbox" class="sr-only toggle-avail" aria-label="Ketersediaan ${UI.escape(m.name)}" data-id="${m.id}" ${isAvail ? 'checked' : ''}>
           <span class="fe-switch-track fe-switch-track--emerald"></span>
           <span class="fe-switch-thumb"></span>
         </label>`;

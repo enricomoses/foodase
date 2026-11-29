@@ -222,7 +222,7 @@ $(function () {
 
       const toggleSwitch = `
         <label class="fe-switch" title="${isActive ? 'Nonaktifkan akun' : 'Aktifkan akun'}">
-          <input type="checkbox" class="sr-only toggle-status" data-id="${u.id}" data-name="${UI.escape(u.name)}" ${isActive ? 'checked' : ''}>
+          <input type="checkbox" class="sr-only toggle-status" aria-label="Status akun ${UI.escape(u.name)}" data-id="${u.id}" data-name="${UI.escape(u.name)}" ${isActive ? 'checked' : ''}>
           <span class="fe-switch-track fe-switch-track--emerald"></span>
           <span class="fe-switch-thumb"></span>
         </label>
