@@ -85,15 +85,7 @@ $(function () {
       // Update tampilan tab
       $('.status-tab').each(function () {
         const isActive = $(this).data('status') === status;
-        const $badge = $(this).find('span:last-child');
-
-        $(this)
-          .toggleClass('bg-black text-white font-bold', isActive)
-          .toggleClass('bg-surface text-subtle font-medium', !isActive);
-
-        $badge
-          .toggleClass('bg-white/20 text-white font-bold', isActive)
-          .toggleClass('bg-line text-ink font-medium', !isActive);
+        $(this).toggleClass('is-active', isActive);
       });
 
       fetchOrders(false);
@@ -417,9 +409,9 @@ $(function () {
 
       let typeBadge = '';
       if (order.order_type === 'dine_in') {
-        typeBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-surface text-ink border border-line">Meja ${order.table_number || '-'}</span>`;
+        typeBadge = `<span class="fe-badge fe-badge--info">Meja ${order.table_number || '-'}</span>`;
       } else {
-        typeBadge = `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-surface text-subtle border border-line">Takeaway</span>`;
+        typeBadge = `<span class="fe-badge fe-badge--neutral">Takeaway</span>`;
       }
 
       const statusBadge = window.Fmt.statusBadge(order.status);
@@ -428,67 +420,61 @@ $(function () {
       let quickAction = '';
       if (order.status === 'pending' && order.payment_status === 'unpaid') {
         quickAction = `
-          <button type="button" class="quick-action-btn qa-pay h-7 px-3 rounded-full bg-accent text-white text-[11px] font-bold hover:opacity-85 transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shadow-sm" title="Buka terminal pembayaran">
-            <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-            Bayar
+          <button type="button" class="quick-action-btn qa-pay fe-btn-primary fe-btn-sm" title="Buka terminal pembayaran">
+            <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span>Bayar</span>
           </button>`;
       } else if (order.status === 'processing') {
         quickAction = `
-          <button type="button" class="quick-action-btn qa-ready h-7 px-3 rounded-full bg-black text-white text-[11px] font-bold hover:bg-neutral-800 transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap" title="Tandai pesanan siap saji">
-            <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            Siap
+          <button type="button" class="quick-action-btn qa-ready fe-btn-primary fe-btn-sm" title="Tandai pesanan siap saji">
+            <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Siap</span>
           </button>`;
       } else if (order.status === 'ready') {
         quickAction = `
-          <button type="button" class="quick-action-btn qa-complete h-7 px-3 rounded-full bg-accent text-white text-[11px] font-bold hover:opacity-85 transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shadow-sm" title="Tandai pesanan selesai">
-            <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
-            Selesai
+          <button type="button" class="quick-action-btn qa-complete fe-btn-primary fe-btn-sm" title="Tandai pesanan selesai">
+            <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M5 13l4 4L19 7"/></svg>
+            <span>Selesai</span>
           </button>`;
       } else if (order.status === 'completed') {
         quickAction = `
-          <a href="${getBaseUrl()}cashier/receipt.php?code=${encodeURIComponent(order.order_code)}" target="_blank" class="quick-action-btn h-7 px-2.5 rounded-full bg-surface text-ink hover:bg-neutral-200 text-[11px] font-bold transition-colors inline-flex items-center gap-1 border border-line" title="Cetak struk">
-            <svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            Struk
+          <a href="${getBaseUrl()}cashier/receipt.php?code=${encodeURIComponent(order.order_code)}" target="_blank" class="quick-action-btn fe-btn-secondary fe-btn-sm" title="Cetak struk">
+            <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Struk</span>
           </a>`;
       }
 
       const $row = $(`
         <tr
           data-order-code="${code}"
-          class="hover:bg-surface/70 transition-colors cursor-pointer group"
+          class="cursor-pointer group"
           title="Klik baris untuk membuka rincian pesanan"
         >
-          <!-- Kode Pesanan -->
-          <td class="py-3 px-3.5 sm:px-4 font-mono font-bold text-ink whitespace-nowrap">
+          <td class="font-mono text-xs font-bold text-ink whitespace-nowrap">
             ${code}
           </td>
 
-          <!-- Pelanggan & Meja -->
-          <td class="py-3 px-3">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-bold text-ink">${name}</span>
+          <td>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-semibold text-ink text-sm">${name}</span>
               ${typeBadge}
             </div>
-            <p class="text-[11px] text-subtle line-clamp-1 mt-0.5">${summary}</p>
+            <p class="text-xs text-subtle line-clamp-1 mt-0.5">${summary}</p>
           </td>
 
-          <!-- Total -->
-          <td class="py-3 px-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">
+          <td class="text-right font-mono text-xs font-semibold text-ink tabular-nums whitespace-nowrap">
             ${total}
           </td>
 
-          <!-- Waktu Relatif -->
-          <td class="py-3 px-3 text-[11px] text-subtle whitespace-nowrap" title="${order.created_at}">
+          <td class="font-mono text-[11px] text-subtle whitespace-nowrap" title="${order.created_at}">
             ${time}
           </td>
 
-          <!-- Status Badge -->
-          <td class="py-3 px-3 whitespace-nowrap">
+          <td class="whitespace-nowrap">
             ${statusBadge}
           </td>
 
-          <!-- Aksi Cepat -->
-          <td class="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
+          <td class="text-right whitespace-nowrap">
             ${quickAction}
           </td>
         </tr>
@@ -577,9 +563,9 @@ $(function () {
 
     let typeStr = '';
     if (order.order_type === 'dine_in') {
-      typeStr = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-ink text-white">Meja ${order.table_number || '-'}</span>`;
+      typeStr = `<span class="fe-badge fe-badge--info">Meja ${order.table_number || '-'}</span>`;
     } else {
-      typeStr = `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-surface text-subtle border border-line">Bawa Pulang</span>`;
+      typeStr = `<span class="fe-badge fe-badge--neutral">Bawa Pulang</span>`;
     }
     $('#terminal-order-type-badge').html(typeStr);
 
@@ -716,10 +702,10 @@ $(function () {
     currentPaymentMethod = method;
     if (method === 'cash') {
       $('#terminal-method-cash')
-        .addClass('bg-black text-white shadow-sm')
+        .addClass('bg-[#2563EB] text-white')
         .removeClass('text-subtle');
       $('#terminal-method-qris')
-        .removeClass('bg-black text-white shadow-sm')
+        .removeClass('bg-[#2563EB] text-white')
         .addClass('text-subtle');
 
       $('#terminal-cash-section').removeClass('hidden');
@@ -730,10 +716,10 @@ $(function () {
       }, 50);
     } else {
       $('#terminal-method-qris')
-        .addClass('bg-black text-white shadow-sm')
+        .addClass('bg-[#2563EB] text-white')
         .removeClass('text-subtle');
       $('#terminal-method-cash')
-        .removeClass('bg-black text-white shadow-sm')
+        .removeClass('bg-[#2563EB] text-white')
         .addClass('text-subtle');
 
       $('#terminal-cash-section').addClass('hidden');
@@ -788,7 +774,7 @@ $(function () {
     buttons.forEach(function (item) {
       $('<button>')
         .attr('type', 'button')
-        .addClass('terminal-quick-pill h-7 px-2.5 rounded-lg bg-surface hover:bg-neutral-200 text-[11px] font-bold text-ink transition-colors cursor-pointer border border-line')
+        .addClass('terminal-quick-pill fe-btn-secondary fe-btn-sm font-mono text-[11px]')
         .attr('data-amount', item.amount)
         .text(item.label)
         .appendTo($container);
@@ -1016,14 +1002,15 @@ $(function () {
     const $toast = $('<div>')
       .css({
         position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
-        background: '#000', color: '#fff', padding: '10px 18px',
-        borderRadius: '9999px', fontSize: '13px', fontWeight: '500',
-        zIndex: 9999, whiteSpace: 'nowrap', boxShadow: '0 4px 24px rgba(0,0,0,.25)',
+        background: '#1C1C18', color: '#FBFBFA', padding: '11px 18px',
+        borderRadius: '12px', border: '1px solid rgba(255,255,255,0.14)',
+        fontSize: '13px', fontWeight: '500',
+        zIndex: 9999, whiteSpace: 'nowrap', boxShadow: '0 16px 40px rgba(0,0,0,0.65)',
         display: 'flex', alignItems: 'center', gap: '12px'
       })
       .html(
-        '<span>✓ Pembayaran ' + orderCode + ' Sukses!</span>' +
-        '<a href="' + receiptUrl + '" target="_blank" style="color:#D08445;text-decoration:underline;font-weight:700;">Cetak Struk ↗</a>'
+        '<span>Pembayaran ' + window.UI.escape(orderCode) + ' berhasil</span>' +
+        '<a href="' + receiptUrl + '" target="_blank" style="color:#93C5FD;text-decoration:underline;font-weight:600;">Cetak Struk</a>'
       );
 
     $('body').append($toast);

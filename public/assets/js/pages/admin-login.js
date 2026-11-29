@@ -38,12 +38,12 @@
     $loginRole.val(selectedRole);
 
     $('#staff-role-pill-group .staff-role-btn')
-      .removeClass('bg-azure text-white shadow-sm bg-black dark:bg-white dark:text-black')
+      .removeClass('bg-[#2563EB] bg-azure text-white shadow-sm bg-black dark:bg-white dark:text-black')
       .addClass('text-subtle hover:text-ink');
 
     $btn
       .removeClass('text-subtle hover:text-ink')
-      .addClass('bg-azure text-white shadow-sm');
+      .addClass('bg-[#2563EB] text-white');
   });
 
   // 3. Submit Form
@@ -55,24 +55,24 @@
       $errorUsername.addClass('hidden').text('');
       $errorPassword.addClass('hidden').text('');
 
-      $username.removeClass('border-danger focus:border-danger bg-white');
-      $password.removeClass('border-danger focus:border-danger bg-white');
+      $username.removeClass('border-danger');
+      $password.removeClass('border-danger');
     }
 
     function showFieldError($input, $errorEl, message) {
       $errorEl.text(message).removeClass('hidden');
-      $input.addClass('border-danger focus:border-danger bg-white');
+      $input.addClass('border-danger');
     }
 
     $username.on('input', function () {
       $errorUsername.addClass('hidden').text('');
-      $username.removeClass('border-danger focus:border-danger bg-white');
+      $username.removeClass('border-danger');
       $alert.addClass('hidden');
     });
 
     $password.on('input', function () {
       $errorPassword.addClass('hidden').text('');
-      $password.removeClass('border-danger focus:border-danger bg-white');
+      $password.removeClass('border-danger');
       $alert.addClass('hidden');
     });
 
