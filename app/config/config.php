@@ -6,10 +6,11 @@ $local = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.loc
 
 return array_replace_recursive([
     'app' => [
-        'name'     => (string) env('APP_NAME', 'FooDase'),
+        'name'     => (string) env('APP_NAME', 'Foodase'),
         'env'      => (string) env('APP_ENV', 'development'),      // development | production
         'debug'    => (bool) env('APP_DEBUG', true),               // false saat demo/produksi
         'base_url' => (string) env('APP_BASE_URL', '/foodase'),    // URL folder project di htdocs (tanpa slash akhir)
+        'site_url' => (string) env('APP_SITE_URL', ''),            // Opsional: https://foodase.com (untuk canonical & sitemap produksi)
         'timezone' => (string) env('APP_TIMEZONE', 'Asia/Jakarta'),
     ],
     'db' => [

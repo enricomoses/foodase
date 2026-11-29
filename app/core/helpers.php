@@ -31,6 +31,35 @@ function url(string $path = ''): string
     return rtrim((string) Config::get('app.base_url', ''), '/') . '/' . ltrim($path, '/');
 }
 
+/** URL absolut lengkap (dengan scheme & host) untuk SEO (canonical, OG, sitemap). */
+function full_url(string $path = ''): string
+{
+    if (preg_match('#^https?://#i', $path) === 1) {
+        return $path;
+    }
+
+    $siteUrl = trim((string) Config::get('app.site_url', ''));
+    if ($siteUrl !== '') {
+        $origin = rtrim($siteUrl, '/');
+    } else {
+        $https = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
+            || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+        $scheme = $https ? 'https' : 'http';
+        $host   = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $origin = $scheme . '://' . $host;
+    }
+
+    $basePath = rtrim((string) Config::get('app.base_url', ''), '/');
+    $trimmed  = ltrim($path, '/');
+
+    if ($basePath !== '' && str_starts_with('/' . $trimmed, $basePath . '/')) {
+        return $origin . '/' . $trimmed;
+    }
+
+    return $origin . $basePath . '/' . $trimmed;
+}
+
 /** URL ke file di public/assets, mis. asset('css/app.css'). */
 function asset(string $path): string
 {

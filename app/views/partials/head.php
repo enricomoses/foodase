@@ -3,11 +3,24 @@ declare(strict_types=1);
 
 use App\Core\Config;
 use App\Core\I18n;
+use App\Core\Seo;
 
-$appName   = (string) Config::get('app.name', 'FooDase');
-$pageTitle = isset($title) && $title !== ''
-    ? e($title) . ' — ' . e($appName)
-    : e($appName);
+$seo = Seo::resolve([
+    'title'           => $title ?? null,
+    'metaDescription' => $metaDescription ?? null,
+    'metaRobots'      => $metaRobots ?? null,
+    'canonicalUrl'    => $canonicalUrl ?? null,
+    'ogType'          => $ogType ?? null,
+    'metaImage'       => $metaImage ?? null,
+    'jsonLd'          => $jsonLd ?? null,
+]);
+
+if (!$seo['isIndexable'] && !headers_sent()) {
+    header('X-Robots-Tag: noindex, nofollow', true);
+}
+
+$appName   = $seo['siteName'];
+$pageTitle = e($seo['title']);
 
 /**
  * Modular CSS Loader (ITCSS Order: base -> components -> layouts -> pages).
@@ -29,6 +42,8 @@ $i18nPayload = json_encode([
     'lang'         => current_lang(),
     'translations' => I18n::all(),
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$faviconPath = PUBLIC_PATH . '/favicon.ico';
+$faviconVer  = is_file($faviconPath) ? (string) filemtime($faviconPath) : '1';
 ?>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -36,16 +51,52 @@ $i18nPayload = json_encode([
 <meta name="app-base-url" content="<?= e(rtrim(url(), '/')) ?>">
 <base href="<?= e(rtrim(url(), '/')) ?>/">
 <title><?= $pageTitle ?></title>
-<?php if (!empty($metaDescription)): ?>
-<meta name="description" content="<?= e((string) $metaDescription) ?>">
+<link rel="icon" href="<?= e(url('favicon.ico')) ?>?v=<?= e($faviconVer) ?>" type="image/x-icon" sizes="any">
+<link rel="shortcut icon" href="<?= e(url('favicon.ico')) ?>?v=<?= e($faviconVer) ?>" type="image/x-icon">
+<meta name="theme-color" content="#131311">
+<meta name="robots" content="<?= e($seo['robots']) ?>">
+<meta name="description" content="<?= e($seo['description']) ?>">
+<?php if ($seo['canonical'] !== ''): ?>
+<link rel="canonical" href="<?= e($seo['canonical']) ?>">
 <?php endif; ?>
-<?php if (!empty($canonicalUrl)): ?>
-<link rel="canonical" href="<?= e((string) $canonicalUrl) ?>">
+<?php if ($seo['isIndexable']): ?>
+<meta property="og:type" content="<?= e($seo['ogType']) ?>">
+<meta property="og:site_name" content="<?= e($seo['siteName']) ?>">
+<meta property="og:title" content="<?= e($seo['title']) ?>">
+<meta property="og:description" content="<?= e($seo['description']) ?>">
+<meta property="og:locale" content="<?= e($seo['ogLocale']) ?>">
+<?php if ($seo['canonical'] !== ''): ?>
+<meta property="og:url" content="<?= e($seo['canonical']) ?>">
 <?php endif; ?>
+<?php if ($seo['ogImage'] !== ''): ?>
+<meta property="og:image" content="<?= e($seo['ogImage']) ?>">
+<?php endif; ?>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= e($seo['title']) ?>">
+<meta name="twitter:description" content="<?= e($seo['description']) ?>">
+<?php if ($seo['ogImage'] !== ''): ?>
+<meta name="twitter:image" content="<?= e($seo['ogImage']) ?>">
+<?php endif; ?>
+<?php endif; ?>
+<?php foreach ($seo['jsonLd'] as $schema):
+    $schemaJson = json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    if ($schemaJson !== false):
+?>
+<script type="application/ld+json"><?= $schemaJson ?></script>
+<?php endif; endforeach; ?>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<?php if (!empty($preloadImages) && is_array($preloadImages)): ?>
+<?php foreach ($preloadImages as $img):
+    $href = is_array($img) ? (string) ($img['href'] ?? '') : (string) $img;
+    $type = is_array($img) ? (string) ($img['type'] ?? '') : '';
+    if ($href === '') continue;
+?>
+<link rel="preload" as="image" href="<?= e($href) ?>"<?= $type !== '' ? ' type="' . e($type) . '"' : '' ?> fetchpriority="high">
+<?php endforeach; ?>
+<?php endif; ?>
 
 <script id="app-i18n" type="application/json"><?= $i18nPayload ?></script>
 

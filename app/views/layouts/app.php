@@ -22,6 +22,7 @@ $breadcrumbItems = is_array($breadcrumbs ?? null) && !empty($breadcrumbs)
         ['label' => (string) ($title ?? $fallbackTitle)],
     ];
 $userInitial   = strtoupper(mb_substr(trim($userName) !== '' ? $userName : 'A', 0, 1));
+$metaRobots    = 'noindex, nofollow';
 $layoutStyles  = [
     'css/layouts/admin.css',
     'css/layouts/admin-light.css',

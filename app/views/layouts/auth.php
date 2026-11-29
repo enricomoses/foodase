@@ -6,6 +6,7 @@ use App\Core\View;
 
 $appName      = (string) Config::get('app.name', 'FooDase');
 $initial      = strtoupper(mb_substr($appName, 0, 1));
+$metaRobots   = 'noindex, nofollow';
 $layoutStyles = [
     'css/layouts/admin.css',
     'css/pages/auth.css',

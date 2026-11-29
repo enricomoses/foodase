@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /menu
+Allow: /menu/
+
+Disallow: /admin/
+Disallow: /cashier/
+Disallow: /api/
+Disallow: /login.php
+Disallow: /logout.php
+Disallow: /cart.php
+Disallow: /checkout.php
+Disallow: /orders.php
+Disallow: /track.php

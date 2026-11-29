@@ -8,6 +8,9 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # /sitemap.xml -> sitemap.xml.php
+  RewriteRule ^sitemap\.xml$ sitemap.xml.php [L]
+
   # /menu atau /menu/ -> menu.php
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

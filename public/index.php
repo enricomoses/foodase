@@ -42,10 +42,56 @@ foreach ($signatureTemplates as $tpl) {
     ];
 }
 
+$siteName  = (string) \App\Core\Config::get('app.name', 'Foodase');
+$homeUrl   = full_url();
+$homeImage = !empty($signatureItems[0]['image'])
+    ? full_url((string) $signatureItems[0]['image'])
+    : full_url(asset('img/placeholder-menu.svg'));
+
+$heroWebpPath = PUBLIC_PATH . '/assets/img/hero/panel-1.webp';
+$heroJpgPath  = PUBLIC_PATH . '/assets/img/hero/panel-1.jpg';
+$preloadImages = [];
+if (is_file($heroWebpPath)) {
+    $preloadImages[] = [
+        'href' => asset('img/hero/panel-1.webp') . '?v=' . filemtime($heroWebpPath),
+        'type' => 'image/webp',
+    ];
+} elseif (is_file($heroJpgPath)) {
+    $preloadImages[] = [
+        'href' => asset('img/hero/panel-1.jpg') . '?v=' . filemtime($heroJpgPath),
+        'type' => 'image/jpeg',
+    ];
+}
+
 echo View::render('customer/home', [
-    'title'           => __('nav_home'),
+    'title'           => '',
     'metaDescription' => __('lp_desc'),
-    'canonicalUrl'    => url(),
+    'canonicalUrl'    => $homeUrl,
+    'metaImage'       => $homeImage,
+    'preloadImages'   => $preloadImages,
+    'jsonLd'          => [
+        [
+            '@context' => 'https://schema.org',
+            '@type'    => 'WebSite',
+            'name'     => $siteName,
+            'url'      => $homeUrl,
+            'potentialAction' => [
+                '@type'       => 'SearchAction',
+                'target'      => full_url('menu') . '?q={search_term_string}',
+                'query-input' => 'required name=search_term_string',
+            ],
+        ],
+        [
+            '@context'    => 'https://schema.org',
+            '@type'       => 'CafeOrCoffeeShop',
+            'name'        => $siteName,
+            'url'         => $homeUrl,
+            'description' => __('lp_desc'),
+            'image'       => $homeImage,
+            'hasMenu'     => full_url('menu'),
+            'servesCuisine' => ['Coffee', 'Beverages', 'Bakery', 'Snacks'],
+        ],
+    ],
     'immersive'       => true,
     'signatureItems'  => $signatureItems,
     'styles'          => ['css/pages/home.css'],
