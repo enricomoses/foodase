@@ -29,20 +29,21 @@ final class UploadService
      */
     public static function storeMenuImage(array $file): string
     {
-        if (!isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
-            throw new ValidationException('File tidak ditemukan atau bukan upload yang valid.', [
-                'image' => 'File tidak ditemukan atau bukan upload yang valid.',
-            ]);
-        }
-
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            $msg = match ($file['error']) {
+        $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($errorCode !== UPLOAD_ERR_OK) {
+            $msg = match ($errorCode) {
                 UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Ukuran file melebihi batas yang diizinkan.',
                 UPLOAD_ERR_PARTIAL                        => 'File hanya terupload sebagian.',
                 UPLOAD_ERR_NO_TMP_DIR                     => 'Direktori sementara tidak tersedia.',
                 default                                   => 'Terjadi kesalahan saat mengunggah file.',
             };
             throw new ValidationException($msg, ['image' => $msg]);
+        }
+
+        if (!isset($file['tmp_name']) || !is_uploaded_file((string) $file['tmp_name'])) {
+            throw new ValidationException('File tidak ditemukan atau bukan upload yang valid.', [
+                'image' => 'File tidak ditemukan atau bukan upload yang valid.',
+            ]);
         }
 
         $maxSize = (int) Config::get('upload.max_size', 2 * 1024 * 1024);
