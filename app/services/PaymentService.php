@@ -122,7 +122,19 @@ final class PaymentService
             ]);
         }
 
-        $execute = static function (PDO $activePdo) use ($orderId, $userId, $cleanReason): array {
+        $execute = static function (PDO $activePdo) use ($orderId, $userId, $cleanReason, $pdo): array {
+            $order = null;
+            if ($pdo === null) {
+                $order = Order::findForUpdate($orderId, $activePdo);
+                if (!$order) {
+                    throw new NotFoundException('Pesanan tidak ditemukan.');
+                }
+
+                if ((string) $order['status'] === 'completed') {
+                    throw new ConflictException('Pembayaran untuk pesanan yang sudah selesai tidak dapat di-void (BR-10).');
+                }
+            }
+
             $payment = Payment::findByOrderIdForUpdate($orderId, $activePdo);
             if (!$payment) {
                 throw new NotFoundException('Data pembayaran untuk pesanan ini tidak ditemukan.');
@@ -133,6 +145,10 @@ final class PaymentService
             }
 
             Payment::void($orderId, $userId, $cleanReason, $activePdo);
+
+            if ($pdo === null && $order !== null && (string) $order['status'] !== 'cancelled') {
+                Order::cancel($orderId, $cleanReason, $userId, $activePdo);
+            }
 
             return [
                 'id'           => (int) $payment['id'],
