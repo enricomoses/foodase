@@ -17,14 +17,17 @@ final class Session
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
             $name = (string) Config::get('session.name', 'foodease_session');
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
 
             if (!headers_sent()) {
+                @ini_set('session.use_strict_mode', '1');
                 session_name($name);
                 session_set_cookie_params([
                     'lifetime' => 0,
                     'path'     => '/',
                     'domain'   => '',
-                    'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+                    'secure'   => $isHttps,
                     'httponly' => true,
                     'samesite' => 'Lax',
                 ]);

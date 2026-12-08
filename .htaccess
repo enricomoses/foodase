@@ -1,5 +1,10 @@
 Options -Indexes
 
+# Defense-in-depth: blokir akses langsung ke dotfiles & file sensitif
+<FilesMatch "(^\.|\.(sql|log|md|env|ini|bak)$)">
+  Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^$ public/ [L]

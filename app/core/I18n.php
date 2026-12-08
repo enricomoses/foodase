@@ -55,9 +55,12 @@ final class I18n
         Session::set(self::COOKIE_KEY, $lang);
 
         if (!headers_sent()) {
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https');
             setcookie(self::COOKIE_KEY, $lang, [
                 'expires'  => time() + (365 * 86400),
                 'path'     => '/',
+                'secure'   => $isHttps,
                 'httponly' => false,
                 'samesite' => 'Lax',
             ]);
