@@ -115,8 +115,9 @@ $faviconVer  = is_file($faviconPath) ? (string) filemtime($faviconPath) : '1';
   })();
 </script>
 
+<script src="https://cdn.tailwindcss.com"></script>
 <script>
-  tailwind = { config: {
+  tailwind.config = {
     darkMode: 'class',
     theme: {
       extend: {
@@ -166,10 +167,8 @@ $faviconVer  = is_file($faviconPath) ? (string) filemtime($faviconPath) : '1';
         },
       },
     },
-  }};
+  };
 </script>
-
-<script src="https://cdn.tailwindcss.com"></script>
 <?php foreach ($stylesheets as $sheet):
     $sheetPath = PUBLIC_PATH . '/assets/' . ltrim($sheet, '/');
     $sheetVer  = is_file($sheetPath) ? (string) filemtime($sheetPath) : '1';
