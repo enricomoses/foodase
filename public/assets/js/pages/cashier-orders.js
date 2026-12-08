@@ -409,7 +409,8 @@ $(function () {
 
       let typeBadge = '';
       if (order.order_type === 'dine_in') {
-        typeBadge = `<span class="fe-badge fe-badge--info">Meja ${order.table_number || '-'}</span>`;
+        const tableNo = window.UI.escape(order.table_number || '-');
+        typeBadge = `<span class="fe-badge fe-badge--info">Meja ${tableNo}</span>`;
       } else {
         typeBadge = `<span class="fe-badge fe-badge--neutral">Takeaway</span>`;
       }
@@ -466,7 +467,7 @@ $(function () {
             ${total}
           </td>
 
-          <td class="font-mono text-[11px] text-subtle whitespace-nowrap" title="${order.created_at}">
+          <td class="font-mono text-[11px] text-subtle whitespace-nowrap" title="${window.UI.escape(order.created_at || '')}">
             ${time}
           </td>
 
@@ -563,7 +564,8 @@ $(function () {
 
     let typeStr = '';
     if (order.order_type === 'dine_in') {
-      typeStr = `<span class="fe-badge fe-badge--info">Meja ${order.table_number || '-'}</span>`;
+      const tableNo = window.UI.escape(order.table_number || '-');
+      typeStr = `<span class="fe-badge fe-badge--info">Meja ${tableNo}</span>`;
     } else {
       typeStr = `<span class="fe-badge fe-badge--neutral">Bawa Pulang</span>`;
     }
