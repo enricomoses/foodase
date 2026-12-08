@@ -73,9 +73,11 @@ final class AuthController extends BaseController
 
     public function logoutWeb(): void
     {
-        if (Request::isPost()) {
-            \App\Core\Csrf::guard();
+        if (!Request::isPost()) {
+            Response::redirect(Auth::check() ? (Auth::role() === 'admin' ? 'admin/' : 'cashier/') : 'login.php');
         }
+
+        \App\Core\Csrf::guard();
         Auth::logout();
         Session::flash('flash_toast', [
             'type'    => 'success',
