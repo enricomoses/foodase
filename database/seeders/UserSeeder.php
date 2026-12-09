@@ -27,8 +27,10 @@ final class UserSeeder
         $cashierPassword = self::requireEnvPassword('SEED_CASHIER_PASSWORD');
 
         $users = [
-            ['Administrator', 'admin',  $adminPassword,   'admin',   1],
-            ['Kasir Satu',    'kasir1', $cashierPassword, 'cashier', 1],
+            ['Raka Pratama',   'admin',  $adminPassword,   'admin',   1],
+            ['Nadia Putri',    'kasir1', $cashierPassword, 'cashier', 1],
+            ['Dimas Saputra',  'kasir2', $cashierPassword, 'cashier', 1],
+            ['Siti Rahmawati', 'kasir3', $cashierPassword, 'cashier', 1],
         ];
 
         // INSERT IGNORE agar menjalankan ulang --seed tidak menimpa password custom yang sudah diubah
