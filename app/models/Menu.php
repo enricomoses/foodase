@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Core\BaseModel;
+use PDO;
 
 /**
  * Model untuk tabel menus (mendukung soft-delete via deleted_at).
@@ -123,14 +124,18 @@ final class Menu extends BaseModel
     public static function findRelated(int $categoryId, int $excludeMenuId, int $limit = 4): array
     {
         $limit = max(1, min(12, $limit));
-        $sql   = self::BASE_SELECT
+        $stmt  = self::db()->prepare(
+            self::BASE_SELECT
             . ' WHERE m.deleted_at IS NULL AND m.is_available = 1 AND m.category_id = :cat_id AND m.id != :exclude_id'
-            . " ORDER BY m.badge DESC, m.name ASC LIMIT {$limit}";
+            . ' ORDER BY m.badge DESC, m.name ASC LIMIT :limit'
+        );
 
-        return self::fetchAll($sql, [
-            ':cat_id'     => $categoryId,
-            ':exclude_id' => $excludeMenuId,
-        ]);
+        $stmt->bindValue(':cat_id', $categoryId, PDO::PARAM_INT);
+        $stmt->bindValue(':exclude_id', $excludeMenuId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
     }
 
     /**
