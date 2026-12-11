@@ -92,7 +92,7 @@ final class User extends BaseModel
         ]);
     }
 
-    public static function updatePassword(int $id, string $newPassword): bool
+    public static function updatePassword(int $id, #[\SensitiveParameter] string $newPassword): bool
     {
         $stmt = self::db()->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
         return $stmt->execute([

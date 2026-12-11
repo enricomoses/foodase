@@ -63,7 +63,7 @@ final class AuthService
         }
     }
 
-    public static function attempt(string $username, string $password): bool
+    public static function attempt(string $username, #[\SensitiveParameter] string $password): bool
     {
         return Auth::attempt($username, $password);
     }

@@ -17,7 +17,7 @@ final class Auth
     /**
      * Coba autentikasi user berdasarkan username dan password.
      */
-    public static function attempt(string $username, string $password): bool
+    public static function attempt(string $username, #[\SensitiveParameter] string $password): bool
     {
         $user = User::findByUsername($username);
         if (!$user || (int) ($user['is_active'] ?? 0) !== 1) {

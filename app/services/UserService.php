@@ -80,7 +80,7 @@ final class UserService
         return self::sanitizeUser($updated);
     }
 
-    public static function resetCashierPassword(int $id, string $newPassword): void
+    public static function resetCashierPassword(int $id, #[\SensitiveParameter] string $newPassword): void
     {
         $user = User::find($id);
         if (!$user || $user['role'] !== 'cashier') {
